@@ -16,19 +16,24 @@ const state = { season: SEASONS[0], cache: new Map(), pending: new Map(), player
 const dialog = $('profile-dialog');
 function titleClass(title) { return /rei dos piratas/i.test(title) ? 'king' : /yonkou/i.test(title) ? 'yonkou' : /shichibukai/i.test(title) ? 'shichi' : ''; }
 function badge(title) { return title ? `<span class="badge ${titleClass(title)}">${esc(title)}</span>` : '<span class="muted">—</span>'; }
-function initials(name) { return name.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'K'; }
+function characterFor(p) { return PirateCharacters.nearest(p.bounty); }
+function portrait(character, className = '', decorative = false) {
+  return `<img class="${className}" src="op-${character.key}.jpg" alt="${decorative ? '' : esc(character.name)}" width="320" height="320" loading="lazy">`;
+}
 function data() { return state.cache.get(state.season.id)?.data; }
 function playerButton(p, content, className) { return `<button type="button" class="${className}" data-player="${esc(p.name)}" aria-label="Ver perfil de ${esc(p.name)}">${content}</button>`; }
 function renderOverview() {
   const d = data(); if (!d) return;
-  const s = state.season, leader = d.players[0];
-  $('hero-facts').innerHTML = `<span><strong>${esc(s.name)} <small>· ${s.code}</small></strong>Temporada selecionada</span><span><strong>${d.players.length}</strong>Piratas no ranking</span><span><strong>${d.latest ? shortDate(d.latest) : '—'}</strong>Último lançamento</span>`;
-  $('wanted-stage').innerHTML = playerButton(leader, `<span class="wanted-word">WANTED</span><span class="wanted-subtitle">MAIOR RECOMPENSA · ${s.code}</span><span class="wanted-mark" aria-hidden="true">${esc(initials(leader.name))}</span><strong class="wanted-name">${esc(leader.name)}</strong><span class="wanted-bounty">${bounty(leader.bounty)}</span><span class="wanted-cta">ABRIR DIÁRIO DE BORDO</span>`, 'wanted-poster');
-  $('podium').innerHTML = d.players.slice(0, 3).map(p => playerButton(p, `<span class="podium-position">${p.rank.toString().padStart(2, '0')}</span><span class="podium-info"><small>${p.rank === 1 ? 'NA LIDERANÇA' : 'MAIORES RECOMPENSAS'}</small><strong>${esc(p.name)}</strong><span class="bounty">${bounty(p.bounty)}</span></span>`, 'podium-card')).join('');
+  const s = state.season, leader = d.players[0], character = characterFor(leader);
+  $('hero-facts').innerHTML = `<span><strong>${esc(s.name)} <small>· ${s.code}</small></strong>Temporada selecionada</span><span><strong>${d.players.length}</strong>Piratas no ranking</span><span><strong>${d.latest ? shortDate(d.latest) : '—'}</strong>Último torneio</span>`;
+  $('wanted-stage').innerHTML = playerButton(leader, `<span class="wanted-word">WANTED</span><span class="wanted-subtitle">MAIOR RECOMPENSA · ${s.code}</span><span class="wanted-art">${portrait(character, 'wanted-character', true)}<span class="wanted-stamp">${esc(character.era)}</span></span><strong class="wanted-name">${esc(leader.name)}</strong><span class="wanted-bounty">${bounty(leader.bounty)}</span><span class="wanted-character-name">No rastro de ${esc(character.name)}</span><span class="wanted-cta">ABRIR DIÁRIO DE BORDO</span>`, 'wanted-poster');
+  $('podium').innerHTML = d.players.slice(0, 3).map(p => playerButton(p, `<span class="podium-avatar">${portrait(characterFor(p), '', true)}<span class="podium-position">${p.rank.toString().padStart(2, '0')}</span></span><span class="podium-info"><small>${p.rank === 1 ? 'NA LIDERANÇA' : 'MAIORES RECOMPENSAS'}</small><strong>${esc(p.name)}</strong><span class="bounty">${bounty(p.bounty)}</span></span>`, 'podium-card')).join('');
   const titles = ['Rei dos Piratas', 'Yonkou', 'Shichibukai'];
   $('title-holders').innerHTML = titles.map(title => {
     const players = d.players.filter(p => RankingData.normalize(p.title) === RankingData.normalize(title));
-    return `<article class="title-group ${titleClass(title)}"><h3>${title}<span>${players.length} ${players.length === 1 ? 'pirata' : 'piratas'}</span></h3><div class="title-people">${players.length ? players.map(p => playerButton(p, `<span>${esc(p.name)}</span><small>#${p.rank}</small>`, 'title-person')).join('') : '<p class="muted">Sem título registrado.</p>'}</div></article>`;
+    const legends = { 'Rei dos Piratas': { key: 'roger', name: 'Gol D. Roger', subtitle: 'O topo da grande era dos piratas' }, 'Yonkou': { key: 'shanks', name: 'Shanks', subtitle: 'Os imperadores destes mares' }, 'Shichibukai': { key: 'mihawk', name: 'Dracule Mihawk', subtitle: 'Os grandes corsários da liga' } };
+    const legend = legends[title];
+    return `<article class="title-group ${titleClass(title)}"><div class="legend-art" aria-hidden="true">${portrait(legend, '', true)}</div><div class="legend-heading"><span class="eyebrow">${legend.subtitle}</span><h3>${title}</h3><span class="legend-count">${players.length} ${players.length === 1 ? 'pirata' : 'piratas'}</span></div><div class="title-people">${players.length ? players.map(p => playerButton(p, `<span>${esc(p.name)}</span><small>${bounty(p.bounty)}</small>`, 'title-person')).join('') : '<p class="muted">O próximo nome pode ser o seu.</p>'}</div></article>`;
   }).join('');
   renderRanking();
 }
@@ -36,7 +41,7 @@ function renderRanking() {
   const d = data(); if (!d) return;
   const players = RankingData.filterPlayers(d.players, $('search').value, $('title-filter').value);
   $('results-count').textContent = `${players.length} de ${d.players.length} piratas`;
-  $('ranking-body').innerHTML = players.length ? players.map(p => `<tr><td>${p.rank.toString().padStart(2, '0')}</td><td>${playerButton(p, esc(p.name), 'name-button')}${p.title ? `<span class="mobile-title">${badge(p.title)}</span>` : ''}</td><td class="align-right recompensa">${bounty(p.bounty)}</td><td class="title-col">${badge(p.title)}</td><td class="align-right points-col">${fmt(p.officialPoints)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nenhum pirata encontrado. Tente outro nome ou título.</td></tr>';
+  $('ranking-body').innerHTML = players.length ? players.map(p => `<tr><td>${p.rank.toString().padStart(2, '0')}</td><td><div class="pirate-identity">${portrait(characterFor(p), 'rank-avatar', true)}<div>${playerButton(p, esc(p.name), 'name-button')}${p.title ? `<span class="mobile-title">${badge(p.title)}</span>` : ''}</div></div></td><td class="align-right recompensa">${bounty(p.bounty)}</td><td class="title-col">${badge(p.title)}</td><td class="align-right points-col">${p.stats.wins}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nenhum pirata encontrado. Tente outro nome ou título.</td></tr>';
 }
 function renderLoading() {
   $('podium').innerHTML = '';
@@ -56,7 +61,7 @@ async function loadSeason(season, force = false) {
   }
   if (state.season.id === season.id) {
     $('refresh').disabled = true;
-    setStatus(cached ? 'Atualizando os resultados…' : 'Consultando a planilha da liga…');
+    setStatus(cached ? 'Atualizando os resultados…' : 'Reunindo as recompensas da tripulação…');
     if (!cached) renderLoading();
   }
   const request = (async () => {
@@ -72,11 +77,11 @@ async function loadSeason(season, force = false) {
       console.warn('Não foi possível atualizar a temporada:', season.id, error.message);
       if (state.season.id === season.id) {
         const previous = state.cache.get(season.id);
-        setStatus(previous ? `Sem atualização agora. Exibindo os dados consultados às ${new Date(previous.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Tentaremos novamente.` : 'Não foi possível carregar a planilha. Clique em Atualizar para tentar novamente.', true);
+        setStatus(previous ? `Sem atualização agora. Exibindo os dados consultados às ${new Date(previous.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. Tentaremos novamente.` : 'Não foi possível carregar o ranking. Clique em Atualizar para tentar novamente.', true);
         if (!previous) {
-          $('ranking-body').innerHTML = '<tr><td colspan="5" class="empty">A planilha está indisponível no momento.<br>Você pode tentar novamente pelo botão Atualizar.</td></tr>';
+          $('ranking-body').innerHTML = '<tr><td colspan="5" class="empty">O ranking está indisponível no momento.<br>Você pode tentar novamente pelo botão Atualizar.</td></tr>';
           $('results-count').textContent = 'Dados indisponíveis';
-          $('hero-facts').innerHTML = '<span>Aguardando conexão com a planilha da liga.</span>';
+          $('hero-facts').innerHTML = '<span>Aguardando conexão com a liga.</span>';
           $('wanted-stage').innerHTML = '<div class="wanted-placeholder">WANTED<span>O ranking volta assim que os dados carregarem.</span></div>';
           $('title-holders').innerHTML = '<p class="muted">Os títulos serão exibidos quando os dados estiverem disponíveis.</p>';
         }
@@ -90,7 +95,7 @@ async function loadSeason(season, force = false) {
   return request;
 }
 function showUpdated(time) {
-  setStatus(`Atualizado às ${new Date(time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · Dados da planilha · Atualização a cada minuto`);
+  setStatus(`Atualizado às ${new Date(time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · Recompensas atualizadas automaticamente`);
 }
 function profileURL(name = null) {
   const url = new URL(location.href);
@@ -101,8 +106,8 @@ function profileURL(name = null) {
 function openProfile(name, updateURL = true) {
   const p = data()?.players.find(p => p.name === name); if (!p) return;
   state.player = p; state.historyFilter = 'all';
-  const s = state.season;
-  $('profile-content').innerHTML = `<header class="profile-header"><div class="profile-heading"><p class="profile-season">${esc(s.name)} · ${s.code} · ${s.year}</p><h2 id="profile-name">${esc(p.name)}</h2>${badge(p.title)} <span class="badge">#${p.rank} no ranking</span></div><div class="profile-bounty"><span>RECOMPENSA OFICIAL</span><strong>${bounty(p.bounty)}</strong><small>${fmt(p.officialPoints)} pontos na planilha</small></div></header><div class="profile-main"><div class="profile-stats"><div class="stat"><strong>${p.stats.wins}</strong><span>Vitórias computadas</span><small>Nos lançamentos por data</small></div><div class="stat"><strong>${p.stats.bonuses}</strong><span>Bônus de campeão</span><small>+ ${bounty(p.stats.bonuses * 100000)}</small></div><div class="stat"><strong>${p.stats.counted}</strong><span>Datas computadas</span><small>${p.stats.discarded} descartada(s)</small></div><div class="stat"><strong>${p.stats.best === null ? '—' : p.stats.best}</strong><span>Melhor resultado</span><small>Vitórias em uma data válida</small></div></div><div class="chart-panel"><div class="chart-heading"><h3>Evolução da recompensa</h3><span>Acumulado dos lançamentos</span></div>${chart(p)}<p class="chart-note">Somente resultados numéricos. X e datas sem lançamento não acrescentam pontos.</p></div>${p.mismatch ? `<p class="data-note">A soma dos lançamentos é ${fmt(p.stats.units / 10)} pontos; o total oficial da planilha é ${fmt(p.officialPoints)}. O ranking mantém o total oficial. O histórico abaixo mostra os valores por data, sem alterá-los.</p>` : ''}<div class="profile-tools"><p>${p.stats.last ? `Último registro em ${date(p.stats.last)}.` : 'Sem lançamentos por data nesta temporada.'}</p><button class="small-button" id="share-profile" type="button">Copiar link do perfil</button></div><div class="history-head"><h3>Histórico de resultados</h3><div class="history-filters" aria-label="Filtrar histórico"><button type="button" data-history-filter="all" aria-pressed="true">Todos</button><button type="button" data-history-filter="counted" aria-pressed="false">Computados</button><button type="button" data-history-filter="discarded" aria-pressed="false">Descartados</button></div></div><div id="event-history"></div><p class="history-explainer">O X indica um resultado descartado na planilha. Como a pontuação original foi substituída, ela não é estimada aqui. Datas em branco ficam fora do histórico.</p></div>`;
+  const s = state.season, character = characterFor(p);
+  $('profile-content').innerHTML = `<header class="profile-header"><div class="profile-avatar">${portrait(character, '', true)}</div><div class="profile-heading"><p class="profile-season">${esc(s.name)} · ${s.code} · ${s.year}</p><h2 id="profile-name">${esc(p.name)}</h2>${badge(p.title)} <span class="badge">#${p.rank} no ranking</span></div><div class="profile-bounty"><span>SUA RECOMPENSA</span><strong>${bounty(p.bounty)}</strong><small>Berries conquistados nesta temporada</small></div></header><div class="profile-main"><div class="character-match">${portrait(character, '', true)}<div><span class="eyebrow">SEU PARALELO NOS MARES</span><strong>${esc(character.name)}</strong><span>${bounty(character.bounty)} · ${esc(character.era)}</span></div><p>Um personagem com recompensa próxima à sua, entre os cartazes da nossa coleção.</p></div><div class="profile-stats"><div class="stat"><strong>${p.stats.wins}</strong><span>Vitórias na temporada</span><small>Consideradas na recompensa</small></div><div class="stat"><strong>${p.stats.bonuses}</strong><span>Conquistas de campeão</span><small>+ ${bounty(p.stats.bonuses * 100000)}</small></div><div class="stat"><strong>${p.stats.recorded}</strong><span>Participações</span><small>Nesta temporada</small></div><div class="stat"><strong>${p.stats.best === null ? '—' : p.stats.best}</strong><span>Melhor resultado</span><small>Vitórias em um torneio válido</small></div></div><div class="chart-panel"><div class="chart-heading"><h3>Evolução da recompensa</h3><span>Sua jornada em berries</span></div>${chart(p)}<p class="chart-note">As vitórias e conquistas que fizeram sua recompensa crescer.</p></div>${p.mismatch ? '<p class="data-note">O histórico e a recompensa da temporada estão em conferência pela organização.</p>' : ''}<div class="profile-tools"><p>${p.stats.last ? `Última participação em ${date(p.stats.last)}.` : 'Sua jornada nesta temporada está começando.'}</p><button class="small-button" id="share-profile" type="button">Copiar link do perfil</button></div><div class="history-head"><h3>Diário de aventuras</h3><div class="history-filters" aria-label="Filtrar histórico"><button type="button" data-history-filter="all" aria-pressed="true">Todas</button><button type="button" data-history-filter="counted" aria-pressed="false">Com recompensa</button><button type="button" data-history-filter="champion" aria-pressed="false">Conquistas</button></div></div><div id="event-history"></div></div>`;
   renderHistory();
   if (updateURL) history.pushState({ profile: true }, '', profileURL(p.name));
   if (!dialog.open) dialog.showModal();
@@ -111,7 +116,7 @@ function openProfile(name, updateURL = true) {
 }
 function chart(p) {
   const events = p.history.filter(e => e.status === 'counted');
-  if (!events.length) return '<p class="empty">Ainda não há resultados numéricos para este gráfico.</p>';
+  if (!events.length) return '<p class="empty">Suas primeiras recompensas aparecerão aqui.</p>';
   const width = 720, height = 220, left = 54, right = 18, top = 18, bottom = 34;
   const max = Math.max(10, Math.ceil(p.stats.units / 50) * 50);
   const x = i => left + (width - left - right) * (events.length === 1 ? .5 : i / (events.length - 1));
@@ -122,26 +127,25 @@ function chart(p) {
   const ticks = [0, .5, 1].map(f => `<line class="grid" x1="${left}" y1="${y(max * f)}" x2="${width - right}" y2="${y(max * f)}"/><text class="axis-label" x="${left - 10}" y="${y(max * f) + 4}" text-anchor="end">${fmt(max * f / 10)}M</text>`).join('');
   const labelIndexes = [...new Set([0, Math.floor((events.length - 1) / 2), events.length - 1])];
   const labels = labelIndexes.map(i => `<text class="axis-label" x="${x(i)}" y="${height - 6}" text-anchor="middle">${events[i].label}</text>`).join('');
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Recompensa acumulada nos lançamentos de ${esc(p.name)}: ${bounty(p.stats.units * 100000)}"><defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b979" stop-opacity=".19"/><stop offset="1" stop-color="#d8b979" stop-opacity="0"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#chart-fill)"/><path class="line" d="${path}"/>${events.map((e, i) => `<circle class="dot" cx="${x(i)}" cy="${y(e.cumulative)}" r="4"><title>${e.label}: ${e.wins} vitória(s)${e.bonus ? ', bônus de campeão' : ''}. Acumulado: ${bounty(e.cumulative * 100000)}</title></circle>`).join('')}${labels}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Evolução da recompensa de ${esc(p.name)}: ${bounty(p.stats.units * 100000)}"><defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b979" stop-opacity=".19"/><stop offset="1" stop-color="#d8b979" stop-opacity="0"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#chart-fill)"/><path class="line" d="${path}"/>${events.map((e, i) => `<circle class="dot" cx="${x(i)}" cy="${y(e.cumulative)}" r="4"><title>${e.label}: ${e.wins} vitória(s)${e.bonus ? ', bônus de campeão' : ''}. Acumulado: ${bounty(e.cumulative * 100000)}</title></circle>`).join('')}${labels}</svg>`;
 }
 function renderHistory() {
   const p = state.player; if (!p) return;
-  const events = p.history.filter(e => e.status !== 'absent' && (state.historyFilter === 'all' || e.status === state.historyFilter)).slice().reverse();
+  const events = p.history.filter(e => ['counted', 'discarded'].includes(e.status) && (state.historyFilter === 'all' || (state.historyFilter === 'champion' ? e.bonus > 0 : e.status === state.historyFilter))).slice().reverse();
   const groups = new Map();
   events.forEach(e => { if (!groups.has(e.week)) groups.set(e.week, []); groups.get(e.week).push(e); });
   $('event-history').innerHTML = groups.size ? [...groups].map(([week, events]) => {
     const end = new Date(week + 'T12:00:00Z'); end.setUTCDate(end.getUTCDate() + 6);
     return `<section class="week-group"><h4 class="week-label">Semana de ${shortDate(week)} a ${shortDate(end.toISOString().slice(0, 10))}</h4>${events.map(eventCard).join('')}</section>`;
-  }).join('') : '<p class="empty">Nenhum resultado neste filtro.</p>';
+  }).join('') : '<p class="empty">Nenhuma aventura neste filtro por enquanto.</p>';
   document.querySelectorAll('[data-history-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.historyFilter === state.historyFilter)));
 }
 function eventCard(e) {
-  let content, value;
-  if (e.status === 'counted') {
-    content = e.bonus && !e.wins ? '✦ Bônus de campeão' : `${e.wins} ${e.wins === 1 ? 'vitória' : 'vitórias'}${e.bonus ? '<span class="bonus-label">✦ Bônus de campeão</span>' : ''}`;
-    value = `+ ${bounty(e.units * 100000)}<small>${fmt(e.units / 10)} pontos</small>`;
-  } else { content = e.status === 'discarded' ? 'Resultado descartado' : 'Registro não numérico'; value = e.status === 'discarded' ? 'X<small>Não soma</small>' : '—<small>Conferir na planilha</small>'; }
-  return `<article class="event-card ${e.status} ${e.bonus ? 'champion' : ''}"><div class="event-date"><strong>${e.label}</strong><small>${date(e.iso, { weekday: 'short' }).replace('.', '')}</small></div><div class="event-main"><strong>${content}</strong><p>${e.status === 'counted' ? e.bonus && !e.wins ? 'Registro de bônus sem vitórias nesta data' : 'Computado na temporada' : e.status === 'discarded' ? 'Marcado com X na planilha' : 'Valor não interpretado; consulte a origem'}</p></div><div class="event-value">${value}</div></article>`;
+  const counted = e.status === 'counted';
+  const content = counted ? e.bonus && !e.wins ? '✦ Conquista de campeão' : `${e.wins} ${e.wins === 1 ? 'vitória' : 'vitórias'}${e.bonus ? '<span class="bonus-label">✦ Campeão do torneio</span>' : ''}` : 'Mais uma aventura';
+  const value = counted ? `+ ${bounty(e.units * 100000)}` : 'Participação';
+  const description = counted ? e.bonus && !e.wins ? 'Recompensa extra pela conquista' : 'Recompensa conquistada' : 'Nesta semana, outro resultado seu já valeu a recompensa';
+  return `<article class="event-card ${e.status} ${e.bonus ? 'champion' : ''}"><div class="event-date"><strong>${e.label}</strong><small>${date(e.iso, { weekday: 'short' }).replace('.', '')}</small></div><div class="event-main"><strong>${content}</strong><p>${description}</p></div><div class="event-value">${value}</div></article>`;
 }
 function closeProfile(updateURL = true) {
   state.player = null;

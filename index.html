@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0c1015">
-  <meta name="description" content="Acompanhe o ranking de One Piece da Kamusari: recompensas, títulos e o histórico de cada jogador, direto da planilha da liga.">
+  <meta name="description" content="Acompanhe o ranking de One Piece da Kamusari: recompensas, títulos e o histórico de cada jogador, na liga da loja.">
   <title>Kamusari · Ranking One Piece</title>
   <link rel="icon" href="kamusari.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130">
+  <link rel="stylesheet" href="styles.css?v=20261130-anime">
   <script defer src="ranking-data.js?v=20261130"></script>
-  <script defer src="app.js?v=20261130"></script>
+  <script defer src="characters.js?v=20261130-anime"></script>
+  <script defer src="app.js?v=20261130-anime"></script>
 </head>
 <body>
   <a class="skip" href="#ranking">Pular para o ranking</a>
@@ -22,35 +23,37 @@
     <a class="community-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a loja</a>
   </header>
   <main>
+    <div class="anime-backdrop" aria-hidden="true"></div>
     <section class="hero wrapper" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow"><span class="red-line"></span> A LIGA DA KAMUSARI</p>
         <h1 id="hero-title">ESCREVA SUA<br><em>LENDA NOS MARES.</em></h1>
         <p class="hero-description">Cada vitória aumenta sua recompensa.<br>Acompanhe os piratas que estão fazendo história.</p>
-        <div class="hero-actions"><a class="button primary" href="#ranking">Explorar o ranking</a><a class="text-link" href="#regras">Entenda a pontuação</a></div>
+        <div class="hero-actions"><a class="button primary" href="#ranking">Explorar o ranking</a><a class="text-link" href="#regras">Como ganhar berries</a></div>
         <div class="hero-facts" id="hero-facts"><span>Carregando a temporada…</span></div>
       </div>
       <div class="wanted-stage" id="wanted-stage" aria-live="polite"><div class="wanted-placeholder">WANTED<span>Buscando a maior recompensa…</span></div></div>
     </section>
     <section id="ranking" class="wrapper ranking-section" aria-labelledby="ranking-title">
       <div class="section-heading"><div><p class="eyebrow">O MAPA DA DISPUTA</p><h2 id="ranking-title">Ranking da temporada</h2></div><label class="season-control">Temporada<select id="season"><option value="op17">Vila Syrup · OP17</option><option value="op16">Orange Town · OP16</option><option value="op15">Romance Dawn · OP15</option></select></label></div>
-      <div class="sync-bar"><p id="sync-status" role="status">Consultando a planilha da liga…</p><button id="refresh" class="small-button" type="button">Atualizar</button></div>
+      <div class="sync-bar"><p id="sync-status" role="status">Reunindo as recompensas da tripulação…</p><button id="refresh" class="small-button" type="button">Atualizar</button></div>
       <div id="podium" class="podium" aria-label="Maiores recompensas"></div>
       <div class="ranking-panel">
         <div class="filters"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Buscar jogador</span><input id="search" type="search" placeholder="Encontre seu nome na tripulação…" autocomplete="off"></label><label><span class="sr-only">Filtrar por título</span><select id="title-filter"><option value="">Todos os títulos</option><option>Rei dos Piratas</option><option>Yonkou</option><option>Shichibukai</option></select></label></div>
         <div class="table-meta"><span id="results-count" aria-live="polite">Carregando jogadores…</span><span>Clique no nome para ver o histórico</span></div>
-        <div class="table-scroll"><table><caption class="sr-only">Classificação oficial e recompensas. Abra o perfil para consultar os resultados por data.</caption><thead><tr><th scope="col">POS.</th><th scope="col">PIRATA</th><th scope="col" class="align-right">RECOMPENSA</th><th scope="col" class="title-col">TÍTULO</th><th scope="col" class="align-right points-col">PONTOS</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty">Buscando os dados da temporada…</td></tr></tbody></table></div>
-        <p class="table-foot">Recompensas e totais oficiais da planilha. Vitórias e bônus aparecem separados no perfil.</p>
+        <div class="table-scroll"><table><caption class="sr-only">Classificação e recompensas. Abra o perfil para acompanhar a jornada de cada pirata.</caption><thead><tr><th scope="col">POS.</th><th scope="col">PIRATA</th><th scope="col" class="align-right">RECOMPENSA</th><th scope="col" class="title-col">TÍTULO</th><th scope="col" class="align-right points-col">VITÓRIAS</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty">Buscando os dados da temporada…</td></tr></tbody></table></div>
+        <p class="table-foot">Cada nome tem uma história. Abra um perfil para ver conquistas, recompensas e participações.</p>
       </div>
     </section>
     <section id="titulos" class="wrapper title-section" aria-labelledby="titles-heading">
-      <div class="section-heading"><div><p class="eyebrow">NOMES QUE CARREGAM HISTÓRIA</p><h2 id="titles-heading">Os grandes nomes dos mares</h2></div><p class="section-note">Títulos registrados na temporada.<br>Eles não mudam com a posição do dia.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">NOMES QUE CARREGAM HISTÓRIA</p><h2 id="titles-heading">Os grandes nomes dos mares</h2></div><p class="section-note">Quem carrega os grandes títulos da liga.<br>Uma tripulação de respeito.</p></div>
       <div id="title-holders" class="title-holders"><p class="muted">Carregando títulos…</p></div>
     </section>
-    <section id="regras" class="wrapper rules-section" aria-labelledby="rules-heading"><div><p class="eyebrow">CADA VITÓRIA CONTA</p><h2 id="rules-heading">Sua jornada,<br>em recompensas.</h2><a class="text-link" href="https://docs.google.com/spreadsheets/d/1Ad8kI9Bp_-4EoFWJQBEb-fCh5tNDEmEujLTdZpX1npQ/edit?gid=1384857109#gid=1384857109" target="_blank" rel="noopener">Consultar regulamento da liga</a></div><div class="rules-grid"><article><strong>฿ 1 milhão</strong><h3>Por vitória</h3><p>Cada vitória vale 1 ponto e aumenta sua recompensa em um milhão de berries.</p></article><article><strong>+ ฿ 100 mil</strong><h3>Bônus de campeão</h3><p>O primeiro colocado recebe 0,1 ponto extra. O bônus aparece separado das vitórias.</p></article><article><strong>O melhor da semana</strong><h3>Quarta e domingo</h3><p>Vale o melhor resultado da dupla da semana. Lançamentos marcados com X não somam pontos.</p></article><article><strong>Direto da liga</strong><h3>Histórico transparente</h3><p>O site acompanha os lançamentos da planilha. Campo vazio não é derrota; X é resultado descartado.</p></article></div></section>
+    <section id="regras" class="wrapper rules-section" aria-labelledby="rules-heading"><div><p class="eyebrow">A GRANDE ERA DOS PIRATAS</p><h2 id="rules-heading">Faça seu nome.<br>Aumente sua recompensa.</h2><p class="rules-intro">Sua aventura é construída nas mesas da Kamusari. Venha jogar e conquistar seu lugar entre as lendas.</p><a class="text-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a Kamusari</a></div><div class="rules-grid"><article><strong>฿ 1 milhão</strong><h3>Por vitória</h3><p>Uma vitória, mais um milhão de berries na sua recompensa. Cada duelo pode escrever um novo capítulo.</p></article><article><strong>+ ฿ 100 mil</strong><h3>Para o campeão</h3><p>Venceu o torneio? Seu cartaz ganha uma recompensa extra pela conquista.</p></article><article><strong>Seu melhor da semana</strong><h3>Quarta e domingo</h3><p>Jogue nos dois dias: o melhor resultado da semana é o que aumenta sua recompensa.</p></article><article><strong>Um cartaz com sua cara</strong><h3>Encontre seu paralelo nos mares</h3><p>Os personagens dos cartazes acompanham a sua recompensa, usando valores de diferentes momentos da aventura.</p></article></div></section>
   </main>
-  <footer class="site-footer wrapper"><div class="brand footer-brand"><img src="kamusari.png" alt="" width="36" height="36"><span>KAMUSARI<small>ONDE A SUA HISTÓRIA ACONTECE.</small></span></div><span>Ranking da comunidade · One Piece Card Game</span><a href="https://docs.google.com/spreadsheets/d/1Ad8kI9Bp_-4EoFWJQBEb-fCh5tNDEmEujLTdZpX1npQ/edit" target="_blank" rel="noopener">Ver planilha de origem</a></footer>
+  <footer class="site-footer wrapper"><div class="brand footer-brand"><img src="kamusari.png" alt="" width="36" height="36"><span>KAMUSARI<small>ONDE A SUA HISTÓRIA ACONTECE.</small></span></div><span>Ranking da comunidade · One Piece Card Game</span><a href="https://one-piece.com/character/" target="_blank" rel="noopener">Arte dos personagens · ONE PIECE.com</a></footer>
   <dialog id="profile-dialog" aria-labelledby="profile-name"><div class="dialog-top"><span class="eyebrow">DIÁRIO DE BORDO</span><button id="close-profile" class="close-button" aria-label="Fechar perfil" type="button">✕</button></div><div id="profile-content"></div></dialog>
-  <noscript><p class="noscript">Ative o JavaScript para consultar o ranking, ou <a href="https://docs.google.com/spreadsheets/d/1Ad8kI9Bp_-4EoFWJQBEb-fCh5tNDEmEujLTdZpX1npQ/edit">acesse a planilha da liga</a>.</p></noscript>
+  <p class="art-credit wrapper">Projeto da comunidade Kamusari. ONE PIECE © Eiichiro Oda / Shueisha, Toei Animation.</p>
+  <noscript><p class="noscript">Ative o JavaScript para embarcar no ranking da Kamusari.</p></noscript>
 </body>
 </html>
