@@ -10,38 +10,42 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261130-anime">
+  <link rel="stylesheet" href="styles.css?v=20261130-eternas">
   <script defer src="ranking-data.js?v=20261130"></script>
-  <script defer src="characters.js?v=20261130-anime"></script>
-  <script defer src="app.js?v=20261130-anime"></script>
+  <script defer src="career-data.js?v=20261130-eternas"></script>
+  <script defer src="characters.js?v=20261130-eternas"></script>
+  <script defer src="app.js?v=20261130-eternas"></script>
 </head>
 <body>
   <a class="skip" href="#ranking">Pular para o ranking</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Kamusari, início"><img src="kamusari.png" alt="" width="52" height="52"><span>KAMUSARI<small>ONE PIECE CARD GAME</small></span></a>
-    <nav aria-label="Navegação principal"><a href="#ranking">Ranking</a><a href="#titulos">Títulos</a><a href="#regras">Como funciona</a></nav>
+    <nav aria-label="Navegação principal"><a href="#ranking">Ranking</a><a href="#titulos" id="titles-nav">Títulos</a><a href="#regras">Como funciona</a></nav>
     <a class="community-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a loja</a>
   </header>
   <main>
+    <nav class="ranking-views wrapper" aria-label="Escolher ranking"><button type="button" data-ranking-view="season" aria-pressed="true">Temporadas</button><button type="button" data-ranking-view="eternal" aria-pressed="false"><span aria-hidden="true">∞</span> Recompensas eternas</button></nav>
     <div class="anime-backdrop" aria-hidden="true"></div>
     <section class="hero wrapper" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow"><span class="red-line"></span> A LIGA DA KAMUSARI</p>
         <h1 id="hero-title">ESCREVA SUA<br><em>LENDA NOS MARES.</em></h1>
-        <p class="hero-description">Cada vitória aumenta sua recompensa.<br>Acompanhe os piratas que estão fazendo história.</p>
+        <p class="hero-description" id="hero-description">Cada vitória aumenta sua recompensa.<br>Acompanhe os piratas que estão fazendo história.</p>
         <div class="hero-actions"><a class="button primary" href="#ranking">Explorar o ranking</a><a class="text-link" href="#regras">Como ganhar berries</a></div>
         <div class="hero-facts" id="hero-facts"><span>Carregando a temporada…</span></div>
       </div>
       <div class="wanted-stage" id="wanted-stage" aria-live="polite"><div class="wanted-placeholder">WANTED<span>Buscando a maior recompensa…</span></div></div>
     </section>
     <section id="ranking" class="wrapper ranking-section" aria-labelledby="ranking-title">
-      <div class="section-heading"><div><p class="eyebrow">O MAPA DA DISPUTA</p><h2 id="ranking-title">Ranking da temporada</h2></div><label class="season-control">Temporada<select id="season"><option value="op17">Vila Syrup · OP17</option><option value="op16">Orange Town · OP16</option><option value="op15">Romance Dawn · OP15</option></select></label></div>
+      <div class="section-heading"><div><p class="eyebrow">O MAPA DA DISPUTA</p><h2 id="ranking-title">Ranking da temporada</h2></div><label class="season-control" id="season-control">Temporada<select id="season"><option value="op17">Vila Syrup · OP17</option><option value="op16">Orange Town · OP16</option><option value="op15">Romance Dawn · OP15</option></select></label></div>
       <div class="sync-bar"><p id="sync-status" role="status">Reunindo as recompensas da tripulação…</p><button id="refresh" class="small-button" type="button">Atualizar</button></div>
+      <p class="legacy-intro" id="legacy-intro" hidden>A recompensa que atravessa as temporadas. Cada conquista entra para a sua história, sem zerar quando uma nova jornada começa.</p>
+      <div id="legacy-summary" class="legacy-summary" hidden></div>
       <div id="podium" class="podium" aria-label="Maiores recompensas"></div>
       <div class="ranking-panel">
-        <div class="filters"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Buscar jogador</span><input id="search" type="search" placeholder="Encontre seu nome na tripulação…" autocomplete="off"></label><label><span class="sr-only">Filtrar por título</span><select id="title-filter"><option value="">Todos os títulos</option><option>Rei dos Piratas</option><option>Yonkou</option><option>Shichibukai</option></select></label></div>
+        <div class="filters"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Buscar jogador</span><input id="search" type="search" placeholder="Encontre seu nome na tripulação…" autocomplete="off"></label><label id="title-filter-control"><span class="sr-only">Filtrar por título</span><select id="title-filter"><option value="">Todos os títulos</option><option>Rei dos Piratas</option><option>Yonkou</option><option>Shichibukai</option></select></label></div>
         <div class="table-meta"><span id="results-count" aria-live="polite">Carregando jogadores…</span><span>Clique no nome para ver o histórico</span></div>
-        <div class="table-scroll"><table><caption class="sr-only">Classificação e recompensas. Abra o perfil para acompanhar a jornada de cada pirata.</caption><thead><tr><th scope="col">POS.</th><th scope="col">PIRATA</th><th scope="col" class="align-right">RECOMPENSA</th><th scope="col" class="title-col">TÍTULO</th><th scope="col" class="align-right points-col">VITÓRIAS</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty">Buscando os dados da temporada…</td></tr></tbody></table></div>
+        <div class="table-scroll"><table><caption class="sr-only">Classificação e recompensas. Abra o perfil para acompanhar a jornada de cada pirata.</caption><thead><tr><th scope="col">POS.</th><th scope="col">PIRATA</th><th scope="col" class="align-right">RECOMPENSA</th><th scope="col" class="title-col" id="context-column">TÍTULO</th><th scope="col" class="align-right points-col">VITÓRIAS</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty">Buscando os dados da temporada…</td></tr></tbody></table></div>
         <p class="table-foot">Cada nome tem uma história. Abra um perfil para ver conquistas, recompensas e participações.</p>
       </div>
     </section>

@@ -35,3 +35,13 @@ Arquivos publicados: `index.html`, `styles.css`, `app.js`, `ranking-data.js` e `
 `characters.js` mantém uma coleção finita de dez personagens, escolhidos pela proximidade da recompensa em berries. As faixas usam os maiores resultados históricos das temporadas como referência. O valor do ranking nunca é alterado pelo retrato. Fontes de imagens e das recompensas históricas estão em `ART-SOURCES.md`.
 
 Publicar também `characters.js` e os arquivos `op-*.jpg` usados pela coleção e pelos fundos. A interface para jogadores apresenta vitórias, conquistas e berries; a estrutura da planilha permanece apenas neste documento técnico.
+
+## Recompensas eternas
+
+A aba `?visao=eternas` soma as recompensas oficiais de OP15, OP16 e OP17. O perfil `?visao=eternas&jogador=ARKROS` mostra o acumulado por temporada, estatísticas da carreira e acesso ao histórico original de cada edição. Novas temporadas passam a entrar no legado quando adicionadas a `SEASONS` em `app.js`; manter as anteriores na lista.
+
+`career-data.js` agrega sem modificar os registros de origem. As identidades são comparadas por nome normalizado, com aliases somente quando confirmados pelo organizador. Gustavo confirmou em 30/11/2026: BERNARDO e BERNARDO ARINSTON são a mesma pessoa; JOCA e JOCARVAL são pessoas diferentes. Uma temporada com cadastro mas sem resultados não conta como jogada. Um resultado zero registrado conta como participação.
+
+Empates no total usam conquistas de campeão e depois ordem alfabética. O total nunca é apresentado a partir de um carregamento incompleto: se qualquer temporada falhar, permanece o último conjunto completo da sessão ou aparece um aviso para tentar novamente.
+
+Validar com `node --test ranking-data.test.cjs career-data.test.cjs`. Publicar também `career-data.js`. A autenticação de jogadores e a revisão da escala visual dos personagens ficaram para uma etapa posterior, conforme solicitado.
