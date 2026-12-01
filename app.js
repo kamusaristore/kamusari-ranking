@@ -2,9 +2,10 @@
 'use strict';
 const SHEET_ID = '1Ad8kI9Bp_-4EoFWJQBEb-fCh5tNDEmEujLTdZpX1npQ';
 const SEASONS = [
-  { id: 'op17', name: 'Vila Syrup', code: 'OP17', gid: '34554867', year: 2026 },
-  { id: 'op16', name: 'Orange Town', code: 'OP16', gid: '53154588', year: 2026 },
-  { id: 'op15', name: 'Romance Dawn', code: 'OP15', gid: '0', year: 2026 }
+  { id: 'op18', name: 'The Dominance of God', code: 'OP18', gid: '1643224615', year: 2026, weeklyBest: true },
+  { id: 'op17', name: "The World's Strongest Warriors", code: 'OP17', gid: '34554867', year: 2026 },
+  { id: 'op16', name: 'The Time of Battle', code: 'OP16', gid: '53154588', year: 2026 },
+  { id: 'op15', name: "Adventure on Kami's Island", code: 'OP15', gid: '0', year: 2026 }
 ];
 const $ = id => document.getElementById(id);
 const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +13,7 @@ const fmt = value => value === null ? '—' : Number(value).toLocaleString('pt-B
 const bounty = value => value === null ? '—' : '฿ ' + Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
 const date = (iso, options = {}) => new Date(iso + 'T12:00:00Z').toLocaleDateString('pt-BR', { timeZone: 'UTC', ...options });
 const shortDate = iso => date(iso, { day: '2-digit', month: '2-digit' });
-const state = { view: 'season', season: SEASONS[0], cache: new Map(), pending: new Map(), player: null, historyFilter: 'all' };
+const state = { view: 'season', season: SEASONS[0], cache: new Map(), pending: new Map(), player: null, historyFilter: 'all', page: 1 };
 const dialog = $('profile-dialog');
 function titleClass(title) { return /rei dos piratas/i.test(title) ? 'king' : /yonkou/i.test(title) ? 'yonkou' : /shichibukai/i.test(title) ? 'shichi' : ''; }
 function badge(title) { return title ? `<span class="badge ${titleClass(title)}">${esc(title)}</span>` : '<span class="muted">—</span>'; }
@@ -78,25 +79,54 @@ function renderOverview() {
     posterName.setAttribute('lengthAdjust','spacingAndGlyphs');
   }
   $('podium').innerHTML = d.players.slice(0, 3).map(p => playerButton(p, `<span class="podium-avatar">${playerPortrait(p)}<span class="podium-position">${p.rank.toString().padStart(2, '0')}</span></span><span class="podium-info"><small>${p.rank === 1 ? 'NA LIDERANÇA' : 'MAIORES RECOMPENSAS'}</small><strong>${esc(displayName(p))}</strong><span class="bounty">${bounty(p.bounty)}</span></span>`, 'podium-card')).join('');
-  const titles = ['Rei dos Piratas', 'Yonkou', 'Shichibukai'];
-  $('title-holders').innerHTML = titles.map(title => {
-    const players = d.players.filter(p => RankingData.normalize(p.title) === RankingData.normalize(title));
-    const legends = { 'Rei dos Piratas': { key: 'roger', image: 'op-roger-restored.png', name: 'Gol D. Roger', subtitle: 'O topo da grande era dos piratas' }, 'Yonkou': { key: 'shanks', image: 'op-shanks-restored.png', name: 'Shanks', subtitle: 'Os imperadores destes mares' }, 'Shichibukai': { key: 'mihawk', image: 'op-mihawk-restored.png', name: 'Dracule Mihawk', subtitle: 'Os grandes corsários da liga' } };
-    const legend = legends[title];
-    return `<article class="title-group ${titleClass(title)}"><div class="legend-art" aria-hidden="true">${portrait(legend, '', true)}</div><div class="legend-heading"><span class="eyebrow">${legend.subtitle}</span><h3>${title}</h3><span class="legend-count">${players.length} ${players.length === 1 ? 'pirata' : 'piratas'}</span></div><div class="title-people">${players.length ? players.map(p => playerButton(p, `<span>${esc(displayName(p))}</span><small>${bounty(p.bounty)}</small>`, 'title-person')).join('') : '<p class="muted">O próximo nome pode ser o seu.</p>'}</div></article>`;
-  }).join('');
+  renderTitles();
   if (isEternal()) $('legacy-summary').innerHTML = `<div><span>RECOMPENSAS REUNIDAS</span><strong>${bounty(d.totalBounty)}</strong></div><div><span>TEMPORADAS NO LEGADO</span><strong>${d.seasons.map(s => esc(s.code)).join(' · ')}</strong></div><div><span>SUA HISTÓRIA CONTINUA</span><p>Abra seu nome para ver quanto conquistou em cada temporada.</p></div>`;
   renderRanking();
   window.Crews?.renderRanking(d.players, isEternal() ? 'Recompensas eternas · todas as temporadas' : `${s.name} · ${s.code}`);
 }
+function previousSeason() { return SEASONS[SEASONS.findIndex(s => s.id === state.season.id) + 1]; }
+function renderTitles() {
+  if (isEternal() || !data()) return;
+  const previous = previousSeason();
+  const source = previous && state.cache.get(previous.id)?.data;
+  $('titles-context').textContent = previous ? `Títulos e recompensas de ${previous.name} · ${previous.code}.` : 'Não há uma temporada anterior disponível neste histórico.';
+  if (!source) {
+    $('title-holders').innerHTML = `<p class="muted">${!previous ? 'Os títulos anteriores ainda não estão registrados.' : state.pending.has(previous.id) ? 'Consultando as conquistas da temporada anterior…' : 'Não foi possível consultar a temporada anterior. Use Atualizar para tentar novamente.'}</p>`;
+    return;
+  }
+  const titles = ['Rei dos Piratas', 'Yonkou', 'Shichibukai'];
+  $('title-holders').innerHTML = titles.map(title => {
+    const players = data().players.filter(p => RankingData.normalize(p.title) === RankingData.normalize(title));
+    const legends = { 'Rei dos Piratas': { key: 'roger', image: 'op-roger-restored.png', name: 'Gol D. Roger', subtitle: 'O topo da grande era dos piratas' }, 'Yonkou': { key: 'shanks', image: 'op-shanks-restored.png', name: 'Shanks', subtitle: 'Os imperadores destes mares' }, 'Shichibukai': { key: 'mihawk', image: 'op-mihawk-restored.png', name: 'Dracule Mihawk', subtitle: 'Os grandes corsários da liga' } };
+    const legend = legends[title];
+    return `<article class="title-group ${titleClass(title)}"><div class="legend-art" aria-hidden="true">${portrait(legend, '', true)}</div><div class="legend-heading"><span class="eyebrow">${legend.subtitle}</span><h3>${title}</h3><span class="legend-count">${players.length} ${players.length === 1 ? 'pirata' : 'piratas'}</span></div><div class="title-people">${players.length ? players.map(p => {
+      const prior = source.players.find(old => p.bandaiId && old.bandaiId === p.bandaiId) || source.players.find(old => CareerData.identity(old.name).key === CareerData.identity(p.name).key);
+      return prior ? `<button type="button" class="title-person" data-title-season="${previous.id}" data-title-player="${esc(prior.name)}" aria-label="Ver ${esc(displayName(p))} na ${previous.code}"><span>${esc(displayName(p))}</span><small>${bounty(prior.bounty)}</small></button>` : `<div class="title-person"><span>${esc(displayName(p))}</span><small>Recompensa anterior não disponível</small></div>`;
+    }).join('') : '<p class="muted">O próximo nome pode ser o seu.</p>'}</div></article>`;
+  }).join('');
+}
+async function openTitleProfile(seasonId, name) {
+  const season = SEASONS.find(s => s.id === seasonId);
+  if (!season) return;
+  closeProfile(false); state.view = 'season'; state.season = season; state.page = 1;
+  $('season').value = season.id; $('title-filter').value = ''; $('search').value = '';
+  history.pushState({}, '', profileURL(name)); renderMode();
+  await loadCurrent();
+  if (!isEternal() && state.season.id === seasonId) openProfile(name, false);
+}
 function renderRanking() {
   const d = data(); if (!d) return;
   const players = d.players.filter(p => [...(isEternal() ? p.aliases : [p.name]), displayName(p)].some(name => RankingData.normalize(name).includes(RankingData.normalize($('search').value))) && (isEternal() || !$('title-filter').value || RankingData.normalize(p.title) === RankingData.normalize($('title-filter').value)));
-  $('results-count').textContent = `${players.length} de ${d.players.length} jogadores`;
-  $('ranking-body').innerHTML = players.length ? players.map(p => `<tr class="ranking-faction-${faction(p)}"><td>${p.rank.toString().padStart(2, '0')}</td><td><div class="pirate-identity">${playerPortrait(p, 'rank-avatar')}<div>${playerButton(p, esc(displayName(p)), 'name-button')}${factionBadge(p)}${window.Crews?.badge(p.name)||''}${isEternal() ? `<span class="mobile-title career-count">${p.seasonCount} temporada${p.seasonCount === 1 ? '' : 's'}</span>` : p.title ? `<span class="mobile-title">${badge(p.title)}</span>` : ''}</div></div></td><td class="align-right recompensa">${bounty(p.bounty)}</td><td class="title-col">${isEternal() ? `${p.seasonCount} temporada${p.seasonCount === 1 ? '' : 's'}` : badge(p.title)}</td><td class="align-right points-col">${p.stats.wins}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nenhum jogador encontrado. Tente outro nome ou título.</td></tr>';
+  const page = RankingData.paginate(players, state.page, 20);
+  state.page = page.page;
+  $('results-count').textContent = players.length ? `${page.start}–${page.end} de ${players.length} jogadores${players.length !== d.players.length ? ` · ${d.players.length} no ranking` : ''}` : 'Nenhum jogador encontrado';
+  $('ranking-pagination').hidden = page.totalPages <= 1;
+  $('ranking-pagination').innerHTML = `<button class="small-button" type="button" data-ranking-page="${page.page - 1}" ${page.page === 1 ? 'disabled' : ''}>Anterior</button><span class="page-status" aria-live="polite">Página ${page.page} de ${page.totalPages}</span><button class="small-button" type="button" data-ranking-page="${page.page + 1}" ${page.page === page.totalPages ? 'disabled' : ''}>Próxima</button>`;
+  $('ranking-body').innerHTML = players.length ? page.items.map(p => `<tr class="ranking-faction-${faction(p)}"><td>${p.rank.toString().padStart(2, '0')}</td><td><div class="pirate-identity">${playerPortrait(p, 'rank-avatar')}<div>${playerButton(p, esc(displayName(p)), 'name-button')}${factionBadge(p)}${window.Crews?.badge(p.name)||''}${isEternal() ? `<span class="mobile-title career-count">${p.seasonCount} temporada${p.seasonCount === 1 ? '' : 's'}</span>` : p.title ? `<span class="mobile-title">${badge(p.title)}</span>` : ''}</div></div></td><td class="align-right recompensa">${bounty(p.bounty)}</td><td class="title-col">${isEternal() ? `${p.seasonCount} temporada${p.seasonCount === 1 ? '' : 's'}` : badge(p.title)}</td><td class="align-right points-col">${p.stats.wins}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nenhum jogador encontrado. Tente outro nome ou título.</td></tr>';
 }
 function renderLoading() {
   renderMode();
+  $('ranking-pagination').hidden = true;
   $('podium').innerHTML = '';
   $('wanted-stage').innerHTML = '<div class="wanted-placeholder">WANTED<span>Buscando a maior recompensa…</span></div>';
   $('hero-facts').innerHTML = '<span>Carregando a temporada…</span>';
@@ -123,7 +153,7 @@ async function loadSeason(season, force = false) {
       const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${season.gid}&_=${Date.now()}`;
       const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const parsed = RankingData.parseSheet(await response.text(), season.year), time = Date.now();
+      const parsed = RankingData.parseSheet(await response.text(), season.year, { weeklyBest: season.weeklyBest }), time = Date.now();
       state.cache.set(season.id, { data: parsed, time });
       if (!isEternal() && state.season.id === season.id) { renderOverview(); showUpdated(time); }
       return true;
@@ -167,7 +197,13 @@ function renderMode() {
   $('hero-title').innerHTML = eternal ? 'SUA LENDA<br><em>NÃO TEM FIM.</em>' : 'ESCREVA SUA<br><em>LENDA NOS MARES.</em>';
   $('hero-description').innerHTML = eternal ? 'Todas as temporadas. Todas as conquistas.<br>Um cartaz que carrega a sua história inteira.' : 'Cada vitória aumenta sua recompensa.<br>Acompanhe quem está fazendo história nos mares.';
 }
-function loadCurrent(force = false) { return isEternal() ? loadCareer(force) : loadSeason(state.season, force); }
+async function loadCurrent(force = false) {
+  if (isEternal()) return loadCareer(force);
+  const selected = state.season, previous = previousSeason();
+  const results = await Promise.all([loadSeason(selected, force), previous ? loadSeason(previous, force) : true]);
+  if (!isEternal() && state.season.id === selected.id) renderTitles();
+  return results[0];
+}
 async function loadCareer(force = false) {
   if (state.pending.has('__career')) return state.pending.get('__career');
   const previous = state.cache.get('__career');
@@ -219,7 +255,7 @@ function openCareerProfile(p, updateURL = true) {
 async function openCareerSeason(id) {
   const entry = state.player?.seasons?.find(season => season.id === id);
   if (!entry) return;
-  closeProfile(false); state.view = 'season'; state.season = SEASONS.find(season => season.id === id);
+  closeProfile(false); state.view = 'season'; state.season = SEASONS.find(season => season.id === id); state.page = 1;
   $('season').value = id; $('title-filter').value = '';
   history.pushState({}, '', profileURL(entry.player.name)); renderMode();
   await loadCurrent();
@@ -265,14 +301,15 @@ function renderHistory() {
   const groups = new Map();
   events.forEach(e => { if (!groups.has(e.week)) groups.set(e.week, []); groups.get(e.week).push(e); });
   $('event-history').innerHTML = groups.size ? [...groups].map(([week, events]) => {
-    const end = new Date(week + 'T12:00:00Z'); end.setUTCDate(end.getUTCDate() + 6);
+    const end = new Date(week + 'T12:00:00Z'); end.setUTCDate(end.getUTCDate() + (events[0].weekDays || 7) - 1);
     return `<section class="week-group"><h4 class="week-label">Semana de ${shortDate(week)} a ${shortDate(end.toISOString().slice(0, 10))}</h4>${events.map(eventCard).join('')}</section>`;
   }).join('') : '<p class="empty">Nenhuma aventura neste filtro por enquanto.</p>';
   document.querySelectorAll('[data-history-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.historyFilter === state.historyFilter)));
 }
 function eventCard(e) {
   const counted = e.status === 'counted';
-  const content = counted ? e.bonus && !e.wins ? '✦ Conquista de campeão' : `${e.wins} ${e.wins === 1 ? 'vitória' : 'vitórias'}${e.bonus ? '<span class="bonus-label">✦ Campeão do torneio</span>' : ''}` : 'Mais uma aventura';
+  const wins = e.actualWins ?? e.wins;
+  const content = wins !== null ? `${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${e.bonus ? '<span class="bonus-label">✦ Campeão do torneio</span>' : ''}` : 'Mais uma aventura';
   const value = counted ? `+ ${bounty(e.units * 100000)}` : 'Participação';
   const description = counted ? e.bonus && !e.wins ? 'Recompensa extra pela conquista' : 'Recompensa conquistada' : 'Nesta semana, outro resultado seu já valeu a recompensa';
   return `<article class="event-card ${e.status} ${e.bonus ? 'champion' : ''}"><div class="event-date"><strong>${e.label}</strong><small>${date(e.iso, { weekday: 'short' }).replace('.', '')}</small></div><div class="event-main"><strong>${content}</strong><p>${description}</p></div><div class="event-value">${value}</div></article>`;
@@ -285,7 +322,7 @@ function closeProfile(updateURL = true) {
 async function applyRoute() {
   const params = new URL(location.href).searchParams;
   const season = SEASONS.find(s => s.id === params.get('temporada')) || SEASONS[0];
-  closeProfile(false); state.season = season; state.view = params.get('visao') === 'eternas' ? 'eternal' : 'season';
+  closeProfile(false); state.page = 1; state.season = season; state.view = params.get('visao') === 'eternas' ? 'eternal' : 'season';
   $('season').value = season.id; renderMode();
   const requestedView = state.view;
   await loadCurrent();
@@ -294,12 +331,20 @@ async function applyRoute() {
 }
 async function changeView(view) {
   if (state.view === view) return;
-  closeProfile(false); state.view = view; $('title-filter').value = '';
+  closeProfile(false); state.page = 1; state.view = view; $('title-filter').value = '';
   history.pushState({}, '', profileURL()); renderMode();
   if (data()) renderOverview();
   await loadCurrent();
 }
 document.addEventListener('click', event => {
+  const pageButton = event.target.closest('[data-ranking-page]');
+  if (pageButton && !pageButton.disabled) {
+    state.page = Number(pageButton.dataset.rankingPage); renderRanking();
+    document.querySelector('.ranking-panel').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return;
+  }
+  const titlePlayer = event.target.closest('[data-title-season]');
+  if (titlePlayer) { openTitleProfile(titlePlayer.dataset.titleSeason, titlePlayer.dataset.titlePlayer); return; }
   const view = event.target.closest('[data-ranking-view]'); if (view) changeView(view.dataset.rankingView);
   const seasonLink = event.target.closest('[data-career-season]'); if (seasonLink) openCareerSeason(seasonLink.dataset.careerSeason);
   const player = event.target.closest('[data-player]'); if (player) openProfile(player.dataset.player);
@@ -319,10 +364,10 @@ dialog.addEventListener('click', event => {
   const rect = dialog.getBoundingClientRect();
   if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeProfile();
 });
-$('search').addEventListener('input', renderRanking);
-$('title-filter').addEventListener('change', renderRanking);
+$('search').addEventListener('input', () => { state.page = 1; renderRanking(); });
+$('title-filter').addEventListener('change', () => { state.page = 1; renderRanking(); });
 $('season').addEventListener('change', async () => {
-  closeProfile(false); state.season = SEASONS.find(s => s.id === $('season').value);
+  closeProfile(false); state.page = 1; state.season = SEASONS.find(s => s.id === $('season').value);
   $('title-filter').value = ''; history.replaceState({}, '', profileURL());
   if (data()) renderOverview(); await loadCurrent();
 });
@@ -330,6 +375,7 @@ $('refresh').addEventListener('click', () => loadCurrent(true));
 window.addEventListener('popstate', applyRoute);
 setInterval(() => { if (!document.hidden) loadCurrent(true); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCurrent(); });
+$('season').innerHTML = SEASONS.map(s => `<option value="${s.id}">${esc(s.name)} · ${s.code}</option>`).join('');
 applyRoute();
 
 // Public profile overlays never replace the canonical identity used in shared URLs or scores.

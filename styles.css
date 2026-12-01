@@ -69,3 +69,15 @@ main{position:relative;isolation:isolate}.anime-backdrop{position:absolute;inset
 @media(max-width:700px){.crew-grid{grid-template-columns:1fr}.crews-section{padding-block:36px}.crew-card{padding:20px}#crew-dialog{width:100%}#crew-content{padding:20px 16px}#crew-status{padding-inline:16px}.crew-chip{font-size:.7rem}.crew-chip .crew-emblem{width:22px;height:22px}.site-header nav{gap:10px}.site-header nav a[href="#titulos"]{display:none}.crew-card .name-button{padding:4px 0}.crew-actions{flex-wrap:wrap}.crew-roster li{align-items:flex-start}.crew-total strong{font-size:2rem}}
 
 .crew-roster li>div{min-width:0;overflow-wrap:anywhere}
+
+/* Ranking pages remain reachable on narrow screens and after filtering. */
+.ranking-pagination{display:flex;justify-content:center;align-items:center;gap:20px;padding:20px 24px;border-top:1px solid var(--line)}
+.ranking-pagination .small-button{min-height:44px;min-width:104px}
+.ranking-pagination button:disabled{opacity:.4;cursor:default}
+.page-status{font-size:.875rem;color:var(--muted);white-space:nowrap}
+.ranking-panel{scroll-margin-top:24px}
+.season-control{max-width:100%;min-width:0}
+.season-control select{max-width:100%;text-overflow:ellipsis}
+.hero-facts>span{min-width:0}.hero-facts strong{overflow-wrap:break-word}
+#titles-context{max-width:380px;line-height:1.6}
+@media(max-width:700px){.ranking-pagination{gap:10px;padding:16px 12px}.ranking-pagination .small-button{min-width:80px;padding-inline:12px}.page-status{font-size:.8rem}.hero-facts>span:first-child{max-width:46%}}

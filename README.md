@@ -4,7 +4,7 @@ Site estático publicado em https://kamusaristore.github.io/kamusari-ranking/.
 
 ## Dados
 
-`app.js` declara a planilha pública e os IDs das três temporadas. A leitura usa exportação CSV para preservar todas as colunas de datas, consultadas a cada minuto enquanto a página está visível. A leitura do ranking não exige API key e não usa dados de demonstração. Em caso de falha, os últimos dados consultados são mantidos com aviso; no primeiro acesso, aparece a opção de tentar novamente.
+`app.js` declara a planilha pública e os IDs das quatro temporadas. A leitura usa exportação CSV para preservar todas as colunas de datas, consultadas a cada minuto enquanto a página está visível. A leitura do ranking não exige API key e não usa dados de demonstração. Em caso de falha, os últimos dados consultados são mantidos com aviso; no primeiro acesso, aparece a opção de tentar novamente.
 
 `ranking-data.js` separa as regras de leitura da interface:
 
@@ -13,7 +13,7 @@ Site estático publicado em https://kamusaristore.github.io/kamusari-ranking/.
 - X = descartado; vazio = sem lançamento; zero numérico = resultado registrado.
 - Somente cabeçalhos de datas válidas entram no histórico. A coluna ANULADO é ignorada.
 - O gráfico soma os lançamentos. Se essa soma não corresponder ao total oficial, o perfil informa a diferença.
-- A planilha determina o descarte semanal; o site não escolhe outro resultado automaticamente.
+- OP15–OP17 preservam os descartes X da origem. Na OP18, o histórico registra ambos os dias, conta o maior número de vitórias de quarta até domingo e soma todos os bônus de campeão, inclusive duas conquistas na mesma semana. O total oficial da planilha continua determinando a recompensa.
 
 Perfis podem ser compartilhados com `?temporada=op17&jogador=ARKROS`. São exibidos em um diálogo acessível com fechamento por Escape, filtros por tipo de resultado e histórico agrupado por semana.
 
@@ -38,7 +38,7 @@ O topo usa uma cena de Luffy em Wano. Os títulos mantêm a composição anterio
 
 ## Recompensas eternas
 
-A aba `?visao=eternas` soma as recompensas oficiais de OP15, OP16 e OP17. O perfil `?visao=eternas&jogador=ARKROS` mostra o acumulado por temporada, estatísticas da carreira e acesso ao histórico original de cada edição. Novas temporadas passam a entrar no legado quando adicionadas a `SEASONS` em `app.js`; manter as anteriores na lista.
+A aba `?visao=eternas` soma as recompensas oficiais de OP15, OP16, OP17 e OP18. O perfil `?visao=eternas&jogador=ARKROS` mostra o acumulado por temporada, estatísticas da carreira e acesso ao histórico original de cada edição. Novas temporadas passam a entrar no legado quando adicionadas a `SEASONS` em `app.js`; manter as anteriores na lista.
 
 `career-data.js` agrega sem modificar os registros de origem. As identidades são comparadas por nome normalizado, com aliases somente quando confirmados pelo organizador. Gustavo confirmou em 30/11/2026: BERNARDO e BERNARDO ARINSTON são a mesma pessoa; JOCA e JOCARVAL são pessoas diferentes. Uma temporada com cadastro mas sem resultados não conta como jogada. Um resultado zero registrado conta como participação.
 
@@ -82,3 +82,12 @@ O criador pode alterar nome/imagem, cancelar convites, remover integrantes e enc
 `crew-data.js` calcula totais por identidade canônica; `crews.js` cuida da seção e do diálogo; `accounts.js` fornece a sessão existente e o upload. As consultas são atualizadas após mudanças, ao voltar à página e a cada minuto. Não enviar convites por email: eles ficam no próprio site. Aplicar a migração `player_crews` antes dos novos scripts.
 
 Validação: 19 testes Node, testes transacionais em `supabase/tests/player_crews.sql`, fluxo local de criação/upload/convites/aceitação de três integrantes e conferência a 390 px. Os fixtures em `output/` são apenas locais e não devem ser publicados.
+
+
+## Temporadas e paginação
+
+As quatro temporadas usam os nomes e gids das abas atuais, com OP18 como padrão. Os campos e as datas são localizados pelo cabeçalho, incluindo Bandai, sem depender da posição das colunas. A leitura é somente de consulta; a organização da planilha é mantida pelo responsável.
+
+As tabelas de temporada e recompensas eternas exibem até 20 jogadores por página, preservam a posição absoluta e retornam à primeira página ao buscar, filtrar ou trocar de temporada.
+
+Os títulos permanecem os registrados na temporada selecionada. A seção de homenagens consulta a recompensa na temporada imediatamente anterior e abre esse histórico ao clicar. O vínculo usa Bandai quando disponível ou a identidade canônica já confirmada. Sem correspondência anterior, informa a indisponibilidade, sem usar uma recompensa atual ou acumulada no lugar.

@@ -50,3 +50,38 @@ test('all three real season exports preserve every date and official player tota
     }
   }
 });
+
+test('raw weekly results count best wins and every champion bonus, including two titles', () => {
+  const csv = 'Jogador,Bandai,Recompensa Atual,Título,Vitórias totais,18/11,22/11,25/11,29/11\nARKROS,0000531749,6200000,,6.2,2,,4.1,4.1\nA,,4100000,,4.1,3.1,4,,\nB,,3000000,,3,1,1,2,\nC,,0,,0,0,,,\n';
+  const s = D.parseSheet(csv, 2026, {weeklyBest:true});
+  const p = s.players[0];
+  assert.equal(p.bandaiId, '0000531749');
+  assert.equal(p.stats.wins, 6); assert.equal(p.stats.bonuses, 2); assert.equal(p.mismatch, false);
+  assert.equal(p.history[3].actualWins, 4); assert.equal(p.history[3].wins, 0);
+  assert.equal(p.history[3].units, 1); assert.equal(p.history[3].status, 'counted');
+  assert.equal(p.history[0].week, '2026-11-18'); assert.equal(p.history[2].week, '2026-11-25');
+  const a = s.players.find(p => p.name === 'A');
+  assert.equal(a.stats.wins, 4); assert.equal(a.stats.bonuses, 1); assert.equal(a.mismatch, false);
+  const b = s.players.find(p => p.name === 'B');
+  assert.equal(b.stats.wins, 3); assert.equal(b.history[1].status, 'discarded'); assert.equal(b.history[1].actualWins, 1);
+  const c = s.players.find(p => p.name === 'C');
+  assert.equal(c.stats.recorded, 1); assert.equal(c.history[1].status, 'absent');
+});
+
+test('reordered columns retain identity and official totals; legacy X still works', () => {
+  const csv = '29/11,Vitórias totais,Título,Jogador,25/11,Recompensa Atual,Bandai\nX,3.1,Rei dos Piratas,A,3.1,3100000,0000001234\n';
+  const p = D.parseSheet(csv).players[0];
+  assert.equal(p.bandaiId, '0000001234'); assert.equal(p.bounty, 3100000);
+  assert.equal(p.stats.wins, 3); assert.equal(p.history[1].status, 'discarded');
+  assert.equal(p.mismatch, false);
+});
+
+test('20-player pages preserve absolute ranks and clamp after filtering', () => {
+  const players = Array.from({length:83}, (_,i) => ({rank:i+1}));
+  assert.deepEqual([1,2,3,4,5].map(p => D.paginate(players,p).items.length), [20,20,20,20,3]);
+  assert.equal(D.paginate(players,2).items[0].rank, 21);
+  assert.equal(D.paginate(players,99).page, 5);
+  assert.equal(D.paginate(players,-1).page, 1);
+  assert.equal(D.paginate(players.slice(0,3),5).page, 1);
+  assert.deepEqual(D.paginate([],5), {items:[],page:1,totalPages:1,start:0,end:0,total:0});
+});

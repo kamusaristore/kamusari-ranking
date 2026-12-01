@@ -52,13 +52,42 @@
     monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
     return { index, label: `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}`, iso: date.toISOString().slice(0, 10), week: monday.toISOString().slice(0, 10) };
   }
-  function parseSheet(text, year = 2026) {
+  function applyWeeklyBest(history) {
+    const weeks = new Map();
+    for (const event of history) {
+      const start = new Date(event.iso + 'T12:00:00Z');
+      start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 4) % 7);
+      event.week = start.toISOString().slice(0, 10);
+      event.weekDays = 5;
+      if (event.status !== 'counted') continue;
+      event.actualWins = event.wins;
+      if (!weeks.has(event.week)) weeks.set(event.week, []);
+      weeks.get(event.week).push(event);
+    }
+    for (const events of weeks.values()) {
+      const best = events.reduce((a, b) => b.wins > a.wins ? b : a);
+      for (const event of events) {
+        event.wins = event === best ? event.actualWins : 0;
+        event.units = event.wins * 10 + event.bonus;
+        event.status = event === best || event.bonus > 0 ? 'counted' : 'discarded';
+      }
+    }
+    return history;
+  }
+  function paginate(players, requestedPage = 1, pageSize = 20) {
+    const totalPages = Math.max(1, Math.ceil(players.length / pageSize));
+    const page = Math.min(totalPages, Math.max(1, Math.trunc(Number(requestedPage)) || 1));
+    const start = (page - 1) * pageSize;
+    return { items: players.slice(start, start + pageSize), page, totalPages, start: players.length ? start + 1 : 0, end: Math.min(start + pageSize, players.length), total: players.length };
+  }
+  function parseSheet(text, year = 2026, options = {}) {
     if (/<!doctype|<html/i.test(text)) throw new Error('A planilha retornou uma página em vez dos dados');
     const rows = parseCSV(text);
     const hi = rows.findIndex(row => row.some(v => normalize(v) === 'jogador'));
     if (hi < 0) throw new Error('Cabeçalho da planilha não encontrado');
     const header = rows[hi].map(normalize);
     const ni = header.indexOf('jogador'), bi = header.indexOf('recompensa atual'), ti = header.indexOf('titulo'), pi = header.indexOf('vitorias totais');
+    const bandaiIndex = header.findIndex(h => ['numero bandai', 'bandai', 'bandai id', 'membership number'].includes(h));
     if (bi < 0 || pi < 0) throw new Error('Colunas de pontuação ausentes');
     const dates = rows[hi].map((v, i) => dateColumn(v, i, year)).filter(Boolean).sort((a, b) => a.iso.localeCompare(b.iso));
     const players = rows.slice(hi + 1).filter(row => String(row[ni] ?? '').trim()).map((row, sourceIndex) => {
@@ -66,11 +95,12 @@
       const bountyValue = number(row[bi]);
       const bounty = bountyValue ?? (officialPoints === null ? null : Math.round(officialPoints * 1e6));
       const history = dates.map(date => ({ ...date, ...eventValue(row[date.index]) }));
+      if (options.weeklyBest) applyWeeklyBest(history);
       const recorded = history.filter(e => e.status !== 'absent');
       const counted = history.filter(e => e.status === 'counted');
       let cumulative = 0;
       history.forEach(e => { cumulative += e.units; e.cumulative = cumulative; });
-      return { name, key: normalize(name), title: (row[ti] || '').trim(), bounty, officialPoints, sourceIndex, history,
+      return { name, key: normalize(name), bandaiId: bandaiIndex < 0 ? '' : String(row[bandaiIndex] || '').trim(), title: (row[ti] || '').trim(), bounty, officialPoints, sourceIndex, history,
         stats: { wins: counted.reduce((s, e) => s + e.wins, 0), bonuses: counted.reduce((s, e) => s + e.bonus, 0),
           counted: counted.length, discarded: recorded.filter(e => e.status === 'discarded').length, recorded: recorded.length,
           best: counted.length ? Math.max(...counted.map(e => e.wins)) : null, last: recorded.at(-1)?.iso ?? null, units: cumulative },
@@ -84,5 +114,5 @@
   function filterPlayers(players, query, title) {
     return players.filter(p => normalize(p.name).includes(normalize(query)) && (!title || normalize(p.title) === normalize(title)));
   }
-  return { normalize, parseCSV, number, eventValue, dateColumn, parseSheet, filterPlayers };
+  return { normalize, parseCSV, number, eventValue, dateColumn, parseSheet, filterPlayers, applyWeeklyBest, paginate };
 });
