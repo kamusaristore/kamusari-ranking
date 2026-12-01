@@ -11,17 +11,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261130-eternas">
+  <link rel="stylesheet" href="accounts.css?v=20261130-contas">
   <script defer src="ranking-data.js?v=20261130"></script>
   <script defer src="career-data.js?v=20261130-eternas"></script>
+  <script defer src="account-config.js?v=20261130-contas"></script>
+  <script defer src="vendor/supabase-2.120.0.js"></script>
+  <script defer src="profile-data.js?v=20261130-contas"></script>
+  <script defer src="accounts.js?v=20261130-contas"></script>
   <script defer src="characters.js?v=20261130-eternas"></script>
-  <script defer src="app.js?v=20261130-eternas"></script>
+  <script defer src="app.js?v=20261130-contas"></script>
 </head>
 <body>
   <a class="skip" href="#ranking">Pular para o ranking</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Kamusari, início"><img src="kamusari.png" alt="" width="52" height="52"><span>KAMUSARI<small>ONE PIECE CARD GAME</small></span></a>
     <nav aria-label="Navegação principal"><a href="#ranking">Ranking</a><a href="#titulos" id="titles-nav">Títulos</a><a href="#regras">Como funciona</a></nav>
-    <a class="community-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a loja</a>
+    <div class="header-actions"><a class="community-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a loja</a><button id="open-account" class="small-button" type="button" hidden>Entrar</button></div>
   </header>
   <main>
     <nav class="ranking-views wrapper" aria-label="Escolher ranking"><button type="button" data-ranking-view="season" aria-pressed="true">Temporadas</button><button type="button" data-ranking-view="eternal" aria-pressed="false"><span aria-hidden="true">∞</span> Recompensas eternas</button></nav>
@@ -55,8 +60,9 @@
     </section>
     <section id="regras" class="wrapper rules-section" aria-labelledby="rules-heading"><div><p class="eyebrow">A GRANDE ERA DOS PIRATAS</p><h2 id="rules-heading">Faça seu nome.<br>Aumente sua recompensa.</h2><p class="rules-intro">Sua aventura é construída nas mesas da Kamusari. Venha jogar e conquistar seu lugar entre as lendas.</p><a class="text-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a Kamusari</a></div><div class="rules-grid"><article><strong>฿ 1 milhão</strong><h3>Por vitória</h3><p>Uma vitória, mais um milhão de berries na sua recompensa. Cada duelo pode escrever um novo capítulo.</p></article><article><strong>+ ฿ 100 mil</strong><h3>Para o campeão</h3><p>Venceu o torneio? Seu cartaz ganha uma recompensa extra pela conquista.</p></article><article><strong>Seu melhor da semana</strong><h3>Quarta e domingo</h3><p>Jogue nos dois dias: o melhor resultado da semana é o que aumenta sua recompensa.</p></article><article><strong>Um cartaz com sua cara</strong><h3>Encontre seu paralelo nos mares</h3><p>Os personagens dos cartazes acompanham a sua recompensa, usando valores de diferentes momentos da aventura.</p></article></div></section>
   </main>
-  <footer class="site-footer wrapper"><div class="brand footer-brand"><img src="kamusari.png" alt="" width="36" height="36"><span>KAMUSARI<small>ONDE A SUA HISTÓRIA ACONTECE.</small></span></div><span>Ranking da comunidade · One Piece Card Game</span><a href="https://one-piece.com/character/" target="_blank" rel="noopener">Arte dos personagens · ONE PIECE.com</a></footer>
+  <footer class="site-footer wrapper"><div class="brand footer-brand"><img src="kamusari.png" alt="" width="36" height="36"><span>KAMUSARI<small>ONDE A SUA HISTÓRIA ACONTECE.</small></span></div><span>Ranking da comunidade · One Piece Card Game</span><a href="https://one-piece.com/character/" target="_blank" rel="noopener">Arte dos personagens · ONE PIECE.com</a><a href="privacidade.html">Privacidade do cadastro</a></footer>
   <dialog id="profile-dialog" aria-labelledby="profile-name"><div class="dialog-top"><span class="eyebrow">DIÁRIO DE BORDO</span><button id="close-profile" class="close-button" aria-label="Fechar perfil" type="button">✕</button></div><div id="profile-content"></div></dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title"><div class="dialog-top"><h2 id="account-title">Minha conta</h2><button id="close-account" class="close-button" aria-label="Fechar minha conta" type="button">✕</button></div><div id="account-content"></div><p id="account-status" role="status" aria-live="polite"></p></dialog>
   <p class="art-credit wrapper">Projeto da comunidade Kamusari. ONE PIECE © Eiichiro Oda / Shueisha, Toei Animation.</p>
   <noscript><p class="noscript">Ative o JavaScript para embarcar no ranking da Kamusari.</p></noscript>
 </body>

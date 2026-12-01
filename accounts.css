@@ -1,0 +1,43 @@
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+#open-account{min-height:44px;border-color:#c69e60;color:#e4c993;white-space:nowrap}
+#account-dialog{width:min(600px,calc(100% - 28px));max-height:90dvh;margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0;overflow:auto}
+#account-dialog::backdrop{background:#03070dce;backdrop-filter:blur(4px)}
+#account-dialog .dialog-top{position:sticky;top:0;z-index:1;background:var(--panel)}
+#account-title{font-size:1.8rem}
+#account-content{padding:28px}
+#account-content p{color:var(--muted);margin:10px 0 20px}
+#account-content button{min-height:44px}
+#account-status{padding:0 28px 24px;min-height:24px;font-size:.9rem;color:#b7d4bd}
+#account-status:empty{padding-bottom:0}
+#account-status.error{color:#ffb0a9}
+.account-intro h3{font:600 2.5rem/1.05 var(--display);margin:14px 0}
+.google-signin{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;background:#fff;color:#222;border:1px solid #dadce0;border-radius:6px;padding:12px 20px;font-weight:600}
+.google-signin:hover{background:#eee}.google-letter{font-size:1.3rem;color:#4285f4;font-weight:700}
+#account-content .account-fine{font-size:.875rem;line-height:1.6;margin-top:16px}
+.account-session{display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
+.account-session>div{min-width:0}.account-session strong,.account-session span{display:block;overflow-wrap:anywhere}
+.account-session span{font-size:.875rem;color:var(--muted)}
+.account-field{display:flex;flex-direction:column;gap:8px;margin:18px 0;font-weight:500}
+.account-field input{width:100%;min-height:48px;border:1px solid #53606d;border-radius:6px;color:var(--text);background:var(--bg);padding:10px 12px;font-size:1rem}
+.account-player-results{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto}
+.account-player-choice{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#ffffff04}
+.account-player-choice:hover{border-color:var(--gold);background:#d8b9790b}
+.account-player-choice strong{overflow-wrap:anywhere}.account-player-choice span{font-size:.875rem;color:var(--gold);flex-shrink:0}
+.account-pending{padding:18px;background:#a17a2420;border:1px solid #bba15555;border-radius:8px}
+#account-content .account-pending p{margin:8px 0 12px}
+.account-verified .badge{border-color:#537c61;color:#b4d6bf}
+.avatar-editor{display:flex;align-items:center;gap:18px;margin:24px 0}
+.avatar-editor img,.avatar-placeholder{width:96px;height:96px;flex-shrink:0;border:1px solid var(--gold);border-radius:12px;object-fit:cover}
+.avatar-placeholder{display:grid;place-items:center;font:600 3rem var(--display);background:#d8b97918;color:var(--gold)}
+.avatar-editor label{min-width:0}.avatar-editor input{display:block;max-width:100%;font-size:.875rem;margin:8px 0}
+.avatar-editor small{display:block;color:var(--muted);font-size:.875rem}
+.account-check{display:flex;align-items:center;gap:10px;font-size:.9rem}.account-check input{width:18px;height:18px;accent-color:var(--red)}
+.account-admin{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+.account-admin-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.account-admin h3{font:600 1.8rem var(--display)}
+.account-claim{margin:16px 0;padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
+.account-claim>strong{display:block;margin-top:8px}.account-claim-actions{display:flex;gap:8px;flex-wrap:wrap}
+.account-claim .badge{font-size:.75rem}
+.rank-avatar.player-photo,.podium-avatar>img.player-photo,.profile-avatar img.player-photo,.wanted-character.player-photo{filter:none;object-position:center}
+@media(max-width:900px){.site-header{gap:14px}.header-actions .community-link{display:none}}
+@media(max-width:700px){#account-content{padding:20px}#account-status{padding:0 20px 20px}.avatar-editor{align-items:flex-start;gap:12px}.avatar-editor img,.avatar-placeholder{width:72px;height:72px}.account-session{gap:10px}.account-session span{font-size:.8rem}.account-intro h3{font-size:2.1rem}.header-actions{margin-left:auto}}
