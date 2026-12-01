@@ -11,22 +11,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="op-wano-hero.png">
-  <link rel="stylesheet" href="styles.css?v=20261201-cartaz-jpeg">
+  <link rel="stylesheet" href="styles.css?v=20261201-bandos">
   <link rel="stylesheet" href="accounts.css?v=20261201-cartaz-faccoes">
   <script defer src="ranking-data.js?v=20261130"></script>
   <script defer src="career-data.js?v=20261130-eternas"></script>
   <script defer src="account-config.js?v=20261201-cartaz-faccoes"></script>
   <script defer src="vendor/supabase-2.120.0.js"></script>
   <script defer src="profile-data.js?v=20261201-cartaz-faccoes"></script>
-  <script defer src="accounts.js?v=20261201-cartaz-faccoes"></script>
+  <script defer src="crew-data.js?v=20261201-bandos"></script>
+  <script defer src="crews.js?v=20261201-bandos"></script>
+  <script defer src="accounts.js?v=20261201-bandos"></script>
   <script defer src="poster-export.js?v=20261201-cartaz-jpeg"></script>
-  <script defer src="app.js?v=20261201-cartaz-jpeg"></script>
+  <script defer src="app.js?v=20261201-bandos"></script>
 </head>
 <body>
   <a class="skip" href="#ranking">Pular para o ranking</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Kamusari, início"><img src="kamusari.png" alt="" width="52" height="52"><span>KAMUSARI<small>ONE PIECE CARD GAME</small></span></a>
-    <nav aria-label="Navegação principal"><a href="#ranking">Ranking</a><a href="#titulos" id="titles-nav">Títulos</a><a href="#regras">Como funciona</a></nav>
+    <nav aria-label="Navegação principal"><a href="#ranking">Ranking</a><a href="#bandos">Bandos</a><a href="#titulos" id="titles-nav">Títulos</a><a href="#regras">Como funciona</a></nav>
     <div class="header-actions"><a class="community-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a loja</a><button id="open-account" class="small-button" type="button" hidden>Entrar</button></div>
   </header>
   <aside id="approval-shortcut" class="approval-shortcut wrapper" aria-label="Administração da liga" hidden>
@@ -34,6 +36,7 @@
     <button id="open-approvals" class="button primary" type="button">Aprovações de vínculo <span id="approval-count" class="approval-count" aria-hidden="true">…</span></button>
   </aside>
   <main>
+    <div class="wrapper crew-notice"><button id="crew-invite-notice" class="button primary" data-open-crew hidden></button></div>
     <nav class="ranking-views wrapper" aria-label="Escolher ranking"><button type="button" data-ranking-view="season" aria-pressed="true">Temporadas</button><button type="button" data-ranking-view="eternal" aria-pressed="false"><span aria-hidden="true">∞</span> Recompensas eternas</button></nav>
     <div class="anime-backdrop" aria-hidden="true"></div>
     <section class="hero wrapper" aria-labelledby="hero-title">
@@ -59,6 +62,11 @@
         <p class="table-foot">Cada nome tem uma história. Abra um perfil para ver conquistas, recompensas e participações.</p>
       </div>
     </section>
+    <section id="bandos" class="wrapper crews-section" aria-labelledby="crews-title">
+      <div class="section-heading"><div><p class="eyebrow">JUNTOS, MAIS LONGE</p><h2 id="crews-title">Bandos da Kamusari</h2><p id="crews-context" class="crews-context"></p></div><button id="my-crew-button" class="button primary" data-open-crew>Meu bando</button></div>
+      <p class="crews-intro">Até 3 integrantes. Uma recompensa que reúne as conquistas de cada um.</p>
+      <p id="crew-public-status" role="status"></p><div id="crew-ranking" class="crew-grid"><p class="empty">Reunindo os bandos…</p></div>
+    </section>
     <section id="titulos" class="wrapper title-section" aria-labelledby="titles-heading">
       <div class="section-heading"><div><p class="eyebrow">NOMES QUE CARREGAM HISTÓRIA</p><h2 id="titles-heading">Os grandes nomes dos mares</h2></div><p class="section-note">Quem carrega os grandes títulos da liga.<br>Uma tripulação de respeito.</p></div>
       <div id="title-holders" class="title-holders"><p class="muted">Carregando títulos…</p></div>
@@ -67,6 +75,7 @@
   </main>
   <footer class="site-footer wrapper"><div class="brand footer-brand"><img src="kamusari.png" alt="" width="36" height="36"><span>KAMUSARI<small>ONDE A SUA HISTÓRIA ACONTECE.</small></span></div><span>Ranking da comunidade · One Piece Card Game</span><a href="https://one-piece.com/character/" target="_blank" rel="noopener">Arte dos personagens · ONE PIECE.com</a><a href="privacidade.html">Privacidade do cadastro</a></footer>
   <dialog id="profile-dialog" aria-labelledby="profile-name"><div class="dialog-top"><span class="eyebrow">DIÁRIO DE BORDO</span><button id="close-profile" class="close-button" aria-label="Fechar perfil" type="button">✕</button></div><div id="profile-content"></div></dialog>
+  <dialog id="crew-dialog" aria-labelledby="crew-dialog-title"><div class="dialog-top"><h2 id="crew-dialog-title">Meu bando e convites</h2><button id="close-crew" class="close-button" aria-label="Fechar bando" type="button">✕</button></div><div id="crew-content"></div><p id="crew-status" role="status" aria-live="polite"></p></dialog>
   <dialog id="account-dialog" aria-labelledby="account-title"><div class="dialog-top"><h2 id="account-title">Minha conta</h2><button id="close-account" class="close-button" aria-label="Fechar minha conta" type="button">✕</button></div><div id="account-content"></div><p id="account-status" role="status" aria-live="polite"></p></dialog>
   <p class="art-credit wrapper">Projeto da comunidade Kamusari. ONE PIECE © Eiichiro Oda / Shueisha, Toei Animation.</p>
   <noscript><p class="noscript">Ative o JavaScript para embarcar no ranking da Kamusari.</p></noscript>

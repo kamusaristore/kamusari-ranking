@@ -55,6 +55,7 @@
     updateApprovalShortcut();
     if (own?.is_admin) await loadClaims();
     else { claimsRows = null; claimsError = false; ++claimsRevision; }
+    window.Crews?.sessionChanged();
   }
   function updateApprovalShortcut() {
     approvalShortcut.hidden = !own?.is_admin || !!accountError;
@@ -98,7 +99,7 @@
       const note=claim?.status==='pending'?'<div class="account-pending"><strong>Aguardando a loja</strong><p>Sua solicitação para <b>'+escape(nameFor(claim.player_key))+'</b> foi enviada. A organização vai conferir se o perfil é seu.</p><button type="button" class="small-button" data-account-action="reload">Verificar aprovação</button></div>':claim?.status==='rejected'?'<div class="account-pending"><strong>Confira o nome do jogador</strong><p>O vínculo não foi aprovado ou foi removido. Fale com a organização se precisar de ajuda.</p></div>':'';
       body=note+'<form id="account-claim-form"><label class="account-field">'+(claim?'Solicitar outro perfil':'Qual é o seu nome no ranking?')+'<input id="account-player-search" type="search" placeholder="Busque seu nome ou apelido" autocomplete="off"></label><div id="account-player-results" class="account-player-results" aria-label="Escolher jogador"></div><p class="account-fine">Não encontrou seu nome? Fale com a organização para conferir seu cadastro.</p></form>';
     }
-    content.innerHTML=heading+(own?.is_admin?'<button type="button" class="account-admin-link small-button" data-account-action="open-approvals">Abrir aprovações de vínculo</button>':'')+body;
+    content.innerHTML=heading+(approved?'<button type="button" class="account-admin-link small-button" data-open-crew>Meu bando e convites</button>':'')+(own?.is_admin?'<button type="button" class="account-admin-link small-button" data-account-action="open-approvals">Abrir aprovações de vínculo</button>':'')+body;
     if (!approved) renderPlayerChoices('');
   }
   function renderPlayerChoices(query) {
@@ -215,6 +216,16 @@
   box.addEventListener('click',event=>{if(event.target===box){const r=box.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)box.close();}});
   try {
     client=window.supabase.createClient(config.url,config.publishableKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storageKey:'kamusari-onepiece-account'}});
+    window.Crews?.connect({
+      rpc, currentUser:()=>user, openAccount,
+      async upload(file) {
+        if(!user)throw new Error('Vincule seu perfil primeiro.');
+        const blob=await preparePhoto(file),path=user.id+'/'+crypto.randomUUID()+'.jpg';
+        const {error}=await client.storage.from('ranking-crews').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});
+        if(error)throw error;
+        return path;
+      }
+    });
     client.auth.onAuthStateChange((event)=>{
       const run=++revision;
       // Keep async Supabase calls outside the auth event's lock.
