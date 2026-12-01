@@ -13,7 +13,7 @@ const fmt = value => value === null ? '—' : Number(value).toLocaleString('pt-B
 const bounty = value => value === null ? '—' : '฿ ' + Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
 const date = (iso, options = {}) => new Date(iso + 'T12:00:00Z').toLocaleDateString('pt-BR', { timeZone: 'UTC', ...options });
 const shortDate = iso => date(iso, { day: '2-digit', month: '2-digit' });
-const state = { view: 'season', season: SEASONS[0], cache: new Map(), pending: new Map(), player: null, historyFilter: 'all', page: 1, titlesLoading: true };
+const state = { section: 'ranking', view: 'season', season: SEASONS[0], cache: new Map(), pending: new Map(), player: null, historyFilter: 'all', page: 1, titlesLoading: true };
 const dialog = $('profile-dialog');
 function titleClass(title) { return /rei dos piratas/i.test(title) ? 'king' : /yonkou/i.test(title) ? 'yonkou' : /shichibukai/i.test(title) ? 'shichi' : ''; }
 function badge(title) { return title ? `<span class="badge ${titleClass(title)}">${esc(title)}</span>` : '<span class="muted">—</span>'; }
@@ -141,7 +141,7 @@ async function openTitleProfile(seasonId, name) {
   const season = SEASONS.find(s => s.id === seasonId);
   if (!season) return;
   if ($('title-history-dialog').open) $('title-history-dialog').close();
-  closeProfile(false); state.view = 'season'; state.season = season; state.page = 1;
+  closeProfile(false); state.section = 'ranking'; state.view = 'season'; state.season = season; state.page = 1;
   $('season').value = season.id; $('title-filter').value = ''; $('search').value = '';
   history.pushState({}, '', profileURL(name)); renderMode();
   await loadCurrent();
@@ -228,6 +228,7 @@ function renderMode() {
   $('context-column').textContent = eternal ? 'TEMPORADAS' : 'TÍTULO';
   $('ranking-title').textContent = eternal ? 'Recompensas eternas' : 'Ranking da temporada';
   $('hero-title').innerHTML = eternal ? 'SUA LENDA<br><em>NÃO TEM FIM.</em>' : 'ESCREVA SUA<br><em>LENDA NOS MARES.</em>';
+  renderPage();
   $('hero-description').innerHTML = eternal ? 'Todas as temporadas. Todas as conquistas.<br>Um cartaz que carrega a sua história inteira.' : 'Cada vitória aumenta sua recompensa.<br>Acompanhe quem está fazendo história nos mares.';
 }
 async function loadCurrent(force = false) {
@@ -286,7 +287,7 @@ function openCareerProfile(p, updateURL = true) {
 async function openCareerSeason(id) {
   const entry = state.player?.seasons?.find(season => season.id === id);
   if (!entry) return;
-  closeProfile(false); state.view = 'season'; state.season = SEASONS.find(season => season.id === id); state.page = 1;
+  closeProfile(false); state.section = 'ranking'; state.view = 'season'; state.season = SEASONS.find(season => season.id === id); state.page = 1;
   $('season').value = id; $('title-filter').value = '';
   history.pushState({}, '', profileURL(entry.player.name)); renderMode();
   await loadCurrent();
@@ -294,6 +295,7 @@ async function openCareerSeason(id) {
 }
 function profileURL(name = null) {
   const url = new URL(location.href);
+  url.searchParams.set('aba', state.section);
   if (isEternal()) { url.searchParams.set('visao', 'eternas'); url.searchParams.delete('temporada'); }
   else { url.searchParams.delete('visao'); url.searchParams.set('temporada', state.season.id); }
   if (name) url.searchParams.set('jogador', name); else url.searchParams.delete('jogador');
@@ -353,14 +355,18 @@ function closeProfile(updateURL = true) {
   if (dialog.open) dialog.close();
   if (updateURL && new URL(location.href).searchParams.has('jogador')) history.replaceState({}, '', profileURL());
 }
+let routeRevision = 0;
 async function applyRoute() {
+  const revision = ++routeRevision;
+  const route = NavigationData.read(location.href);
+  state.section = route.section;
   const params = new URL(location.href).searchParams;
   const season = SEASONS.find(s => s.id === params.get('temporada')) || SEASONS[0];
-  closeProfile(false); state.page = 1; state.season = season; state.view = params.get('visao') === 'eternas' ? 'eternal' : 'season';
+  closeProfile(false); state.page = 1; state.season = season; state.view = route.view;
   $('season').value = season.id; renderMode();
   const requestedView = state.view;
   await loadCurrent();
-  if (state.view !== requestedView || state.season.id !== season.id) return;
+  if (revision !== routeRevision || state.view !== requestedView || state.season.id !== season.id) return;
   const name = params.get('jogador'); if (name) openProfile(name, false);
 }
 async function changeView(view) {
@@ -370,7 +376,42 @@ async function changeView(view) {
   if (data()) renderOverview();
   await loadCurrent();
 }
+function renderPage() {
+  document.body.className = document.body.className.replace(/\bsection-\S+/g, '').trim();
+  document.body.classList.add('section-' + state.section);
+  document.querySelectorAll('[data-page]').forEach(node => { node.hidden = !node.dataset.page.split(' ').includes(state.section); });
+  document.querySelectorAll('.site-tabs [data-section]').forEach(link => {
+    if (link.dataset.section === state.section) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+    link.href = NavigationData.link(location.href, link.dataset.section);
+  });
+  const label = {ranking:'Ranking',eternas:'Recompensas eternas',bandos:'Bandos',titulos:'Títulos',regras:'Como funciona'}[state.section];
+  document.title = `${label} · Kamusari`;
+}
+function navigateSection(section) {
+  closeProfile(false);
+  document.querySelectorAll('dialog[open]').forEach(box => box.close());
+  history.pushState({}, '', NavigationData.link(location.href, section));
+  applyRoute();
+  window.scrollTo({top:0,behavior:'instant'});
+  const heading = document.querySelector('main>section:not([hidden]) h1, main>section:not([hidden]) h2');
+  if (heading) { heading.tabIndex = -1; heading.classList.add('page-section-heading'); heading.focus({preventScroll:true}); }
+}
 document.addEventListener('click', event => {
+  const sectionLink = event.target.closest('[data-section]');
+  if (sectionLink && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
+    event.preventDefault(); navigateSection(sectionLink.dataset.section);
+    if (sectionLink.hasAttribute('data-scroll-ranking')) {
+      $('ranking-title').tabIndex = -1; $('ranking-title').focus({preventScroll:true});
+      $('ranking').scrollIntoView({block:'start'});
+    }
+    return;
+  }
+  const crewJump = event.target.closest('[data-crew-jump]');
+  if (crewJump) {
+    event.preventDefault(); navigateSection('bandos');
+    document.getElementById('bando-' + crewJump.dataset.crewJump)?.scrollIntoView({block:'center'}); return;
+  }
   const pageButton = event.target.closest('[data-ranking-page]');
   if (pageButton && !pageButton.disabled) {
     state.page = Number(pageButton.dataset.rankingPage); renderRanking();
@@ -415,6 +456,7 @@ $('season').addEventListener('change', async () => {
 });
 $('refresh').addEventListener('click', () => loadCurrent(true));
 window.addEventListener('popstate', applyRoute);
+window.addEventListener('hashchange', applyRoute);
 setInterval(() => { if (!document.hidden) loadCurrent(true); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCurrent(); });
 $('season').innerHTML = SEASONS.map(s => `<option value="${s.id}">${esc(s.name)} · ${s.code}</option>`).join('');

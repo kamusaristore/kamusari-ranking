@@ -98,3 +98,12 @@ O carregamento do arquivo histórico compartilha as consultas em andamento e o c
 
 
 A partir da OP18, o diário exibe o número real de vitórias de cada dia, inclusive do resultado não computado. O resultado usado na semana e os bônus aparecem identificados. A regra se aplica também às novas edições OP19 em diante. Um lançamento .2 que carrega dois títulos para a fórmula MAX não duplica o bônus já registrado no outro dia. Os totais oficiais da planilha permanecem a fonte da classificação.
+
+
+## Navegação por abas
+
+A navegação aprovada em 01/12/2026 está organizada em Ranking (página inicial), Recompensas eternas, Bandos, Títulos e Como funciona. Ranking mantém o topo e a classificação da temporada. As explicações e os cartões de apresentação ficam apenas em Como funciona.
+
+`navigation-data.js` mantém links antigos de jogadores, temporadas, recompensas eternas e âncoras. `navigation.css` adapta as abas para computador e celular. Publicar esses arquivos junto com `app.js` e `index.html`. Login, aprovação de vínculo, edição de perfis e bandos continuam usando a integração existente.
+
+Novas experiências devem ser aplicadas primeiro na cópia de testes `../kamusari-ranking-testes` (https://kamusari-ranking-testes.arkros.chatgpt.site/). A publicação no GitHub Pages requer revisão e pedido explícito de Gustavo. Nunca copiar a configuração que desativa contas, o adaptador somente de leitura ou os avisos de teste para produção.
