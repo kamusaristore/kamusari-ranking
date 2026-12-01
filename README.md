@@ -4,7 +4,7 @@ Site estático publicado em https://kamusaristore.github.io/kamusari-ranking/.
 
 ## Dados
 
-`app.js` declara a planilha pública e os IDs das três temporadas. A leitura usa exportação CSV para preservar todas as colunas de datas, consultadas a cada minuto enquanto a página está visível. Não há API key nem dados de demonstração. Em caso de falha, os últimos dados consultados são mantidos com aviso; no primeiro acesso, aparece a opção de tentar novamente.
+`app.js` declara a planilha pública e os IDs das três temporadas. A leitura usa exportação CSV para preservar todas as colunas de datas, consultadas a cada minuto enquanto a página está visível. A leitura do ranking não exige API key e não usa dados de demonstração. Em caso de falha, os últimos dados consultados são mantidos com aviso; no primeiro acesso, aparece a opção de tentar novamente.
 
 `ranking-data.js` separa as regras de leitura da interface:
 
@@ -19,7 +19,7 @@ Perfis podem ser compartilhados com `?temporada=op17&jogador=ARKROS`. São exibi
 
 ## Desenvolvimento
 
-Sem build ou dependências:
+Sem etapa de build:
 
 ```sh
 python -m http.server 5184 --bind 127.0.0.1
@@ -44,4 +44,15 @@ A aba `?visao=eternas` soma as recompensas oficiais de OP15, OP16 e OP17. O perf
 
 Empates no total usam conquistas de campeão e depois ordem alfabética. O total nunca é apresentado a partir de um carregamento incompleto: se qualquer temporada falhar, permanece o último conjunto completo da sessão ou aparece um aviso para tentar novamente.
 
-Validar com `node --test ranking-data.test.cjs career-data.test.cjs`. Publicar também `career-data.js`. A autenticação de jogadores e a revisão da escala visual dos personagens ficaram para uma etapa posterior, conforme solicitado.
+Validar com `node --test ranking-data.test.cjs career-data.test.cjs`. Publicar também `career-data.js`. A revisão da escala visual dos personagens permanece adiada, conforme solicitado.
+
+
+## Contas dos jogadores
+
+O botão **Entrar** usa Google OAuth com PKCE e Supabase. O visitante pode consultar tudo sem conta. Após entrar, ele busca sua identidade no catálogo e pede o vínculo; a loja aprova em **Minha conta → Cadastros da liga**. Somente então pode alterar seu apelido público e sua foto. A identidade canônica, os links compartilhados e os resultados das temporadas permanecem os mesmos.
+
+`accounts.js` implementa cadastro, aprovação, personalização e logout; `profile-data.js` aplica somente os campos públicos ao ranking. `account-config.js` contém apenas a URL e uma chave **publishable**, destinada ao navegador. Não colocar Client Secret, service_role ou chaves secretas nesses arquivos. O segredo Google está no provedor do Supabase. A biblioteca oficial vendorizada em `vendor/` tem versão e integridade registradas em `vendor/manifest.json`.
+
+A arquitetura e a manutenção estão em `supabase/SETUP.md`. As migrações ficam em `supabase/migrations/` e os testes de autorização em `supabase/tests/player_accounts.sql`. `privacidade.html` descreve o tratamento dos dados do cadastro.
+
+Validação: `node --test ranking-data.test.cjs career-data.test.cjs profile-data.test.cjs`. O ranking permanece utilizável quando o serviço de perfis falha. A troca de apelido nunca modifica a identidade usada nas recompensas eternas.
