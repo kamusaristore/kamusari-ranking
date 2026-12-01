@@ -1,6 +1,6 @@
 # Créditos das imagens
 
-A cena de Wano e o Chopper são imagens oficiais de ONE PIECE sem edição. Os retratos dos títulos são restaurações com IA dos retratos oficiais anteriores, conforme descrito abaixo. Recortes, máscaras e degradês são aplicados por CSS. ONE PIECE pertence a Eiichiro Oda / Shueisha / Toei Animation. Ranking da comunidade Kamusari.
+O fundo principal usa a imagem em 4K fornecida por Gustavo, sem alteração do arquivo. A cena anterior de Wano e o Chopper são imagens oficiais de ONE PIECE sem edição. Os retratos dos títulos são restaurações com IA dos retratos oficiais anteriores, conforme descrito abaixo. Recortes, máscaras e degradês são aplicados por CSS. ONE PIECE pertence a Eiichiro Oda / Shueisha / Toei Animation. Ranking da comunidade Kamusari.
 
 | Uso / arquivo | Página de origem | Imagem original |
 | --- | --- | --- |
@@ -24,4 +24,8 @@ Os prompts completos estão em [art-restoration-prompts.md](art-restoration-prom
 # Cartaz dinâmico · 01/12/2026
 
 `wanted-template.png` é o modelo de papel do cartaz aprovado no chat, preparado com a ferramenta nativa de edição de imagens. A foto, o apelido e o valor são sobrepostos pelo site e acompanham o jogador que lidera a visão selecionada. O prompt está em `wanted-template-prompt.md`. A imagem de Wano continua sendo a mesma; as máscaras de degradê agora acompanham a área efetiva da arte em telas largas.
+
+## Fundo Luffy Inferno em 4K · 01/12/2026
+
+`op-luffy-inferno-4k.jpg` é uma cópia integral do arquivo `Wallpaper Alchemy - One Piece Luffy Inferno 4K Anime Wallpaper.jpeg` enviado por Gustavo: 3840 × 2560 pixels. Não houve recriação, ampliação ou recompressão da imagem. O enquadramento e as transições nas bordas são feitos exclusivamente por CSS. O arquivo anterior `op-wano-hero.png` permanece como referência e não é mais exibido.
 
