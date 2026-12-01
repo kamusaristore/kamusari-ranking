@@ -85,3 +85,20 @@ test('20-player pages preserve absolute ranks and clamp after filtering', () => 
   assert.equal(D.paginate(players.slice(0,3),5).page, 1);
   assert.deepEqual(D.paginate([],5), {items:[],page:1,totalPages:1,start:0,end:0,total:0});
 });
+
+test('OP18 onward keeps both daily win counts while older seasons retain legacy rules', () => {
+  for (const code of ['OP18','OP19','OP20','OP100']) assert.equal(D.usesWeeklyBest(code),true);
+  for (const code of ['OP15','OP16','OP17','other']) assert.equal(D.usesWeeklyBest(code),false);
+  const p=D.parseSheet('Jogador,Recompensa Atual,Vitórias totais,25/11,29/11\nA,3000000,3,1,3',2026,{weeklyBest:true}).players[0];
+  assert.deepEqual(p.history.map(e=>e.actualWins),[1,3]);
+  assert.deepEqual(p.history.map(e=>e.countsWins),[false,true]);
+  assert.equal(p.stats.wins,3); assert.equal(p.stats.recorded,2);
+});
+
+test('a .2 carrying both champion titles is not added to the other day twice', () => {
+  const p=D.parseSheet('Jogador,Recompensa Atual,Vitórias totais,18/11,25/11,29/11\nARKROS,6200000,6.2,2,4.1,4.2',2026,{weeklyBest:true}).players[0];
+  assert.deepEqual(p.history.map(e=>e.actualWins),[2,4,4]);
+  assert.deepEqual(p.history.map(e=>e.countsWins),[true,false,true]);
+  assert.equal(p.stats.bonuses,2); assert.equal(p.stats.wins,6); assert.equal(p.mismatch,false);
+  assert.deepEqual(p.history.map(e=>e.units),[20,1,41]);
+});

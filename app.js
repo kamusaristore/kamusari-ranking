@@ -2,7 +2,7 @@
 'use strict';
 const SHEET_ID = '1Ad8kI9Bp_-4EoFWJQBEb-fCh5tNDEmEujLTdZpX1npQ';
 const SEASONS = [
-  { id: 'op18', name: 'The Dominance of God', code: 'OP18', gid: '1643224615', year: 2026, weeklyBest: true },
+  { id: 'op18', name: 'The Dominance of God', code: 'OP18', gid: '1643224615', year: 2026 },
   { id: 'op17', name: "The World's Strongest Warriors", code: 'OP17', gid: '34554867', year: 2026 },
   { id: 'op16', name: 'The Time of Battle', code: 'OP16', gid: '53154588', year: 2026 },
   { id: 'op15', name: "Adventure on Kami's Island", code: 'OP15', gid: '0', year: 2026 }
@@ -186,7 +186,7 @@ async function loadSeason(season, force = false) {
       const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${season.gid}&_=${Date.now()}`;
       const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const parsed = RankingData.parseSheet(await response.text(), season.year, { weeklyBest: season.weeklyBest }), time = Date.now();
+      const parsed = RankingData.parseSheet(await response.text(), season.year, { weeklyBest: RankingData.usesWeeklyBest(season.code) }), time = Date.now();
       state.cache.set(season.id, { data: parsed, time });
       if (!isEternal() && state.season.id === season.id) { renderOverview(); showUpdated(time); }
       return true;
@@ -325,14 +325,15 @@ function chart(p) {
   const ticks = [0, .5, 1].map(f => `<line class="grid" x1="${left}" y1="${y(max * f)}" x2="${width - right}" y2="${y(max * f)}"/><text class="axis-label" x="${left - 10}" y="${y(max * f) + 4}" text-anchor="end">${fmt(max * f / 10)}M</text>`).join('');
   const labelIndexes = [...new Set([0, Math.floor((events.length - 1) / 2), events.length - 1])];
   const labels = labelIndexes.map(i => `<text class="axis-label" x="${x(i)}" y="${height - 6}" text-anchor="middle">${events[i].label}</text>`).join('');
-  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Evolução da recompensa de ${esc(displayName(p))}: ${bounty(p.stats.units * 100000)}"><defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b979" stop-opacity=".19"/><stop offset="1" stop-color="#d8b979" stop-opacity="0"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#chart-fill)"/><path class="line" d="${path}"/>${events.map((e, i) => `<circle class="dot" cx="${x(i)}" cy="${y(e.cumulative)}" r="4"><title>${e.label}: ${e.wins} vitória(s)${e.bonus ? ', bônus de campeão' : ''}. Acumulado: ${bounty(e.cumulative * 100000)}</title></circle>`).join('')}${labels}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Evolução da recompensa de ${esc(displayName(p))}: ${bounty(p.stats.units * 100000)}"><defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b979" stop-opacity=".19"/><stop offset="1" stop-color="#d8b979" stop-opacity="0"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#chart-fill)"/><path class="line" d="${path}"/>${events.map((e, i) => `<circle class="dot" cx="${x(i)}" cy="${y(e.cumulative)}" r="4"><title>${e.label}: ${e.actualWins ?? e.wins} vitória(s)${e.bonus ? ', bônus de campeão' : ''}. Acumulado: ${bounty(e.cumulative * 100000)}</title></circle>`).join('')}${labels}</svg>`;
 }
 function renderHistory() {
   const p = state.player; if (!p) return;
   const events = p.history.filter(e => ['counted', 'discarded'].includes(e.status) && (state.historyFilter === 'all' || (state.historyFilter === 'champion' ? e.bonus > 0 : e.status === state.historyFilter))).slice().reverse();
   const groups = new Map();
   events.forEach(e => { if (!groups.has(e.week)) groups.set(e.week, []); groups.get(e.week).push(e); });
-  $('event-history').innerHTML = groups.size ? [...groups].map(([week, events]) => {
+  const explanation = RankingData.usesWeeklyBest(state.season.code) ? '<p class="history-explainer weekly-explainer">As vitórias dos dois dias ficam registradas. Só o melhor resultado da semana conta para a recompensa; os bônus de campeão são preservados.</p>' : '';
+  $('event-history').innerHTML = groups.size ? explanation + [...groups].map(([week, events]) => {
     const end = new Date(week + 'T12:00:00Z'); end.setUTCDate(end.getUTCDate() + (events[0].weekDays || 7) - 1);
     return `<section class="week-group"><h4 class="week-label">Semana de ${shortDate(week)} a ${shortDate(end.toISOString().slice(0, 10))}</h4>${events.map(eventCard).join('')}</section>`;
   }).join('') : '<p class="empty">Nenhuma aventura neste filtro por enquanto.</p>';
@@ -342,9 +343,10 @@ function eventCard(e) {
   const counted = e.status === 'counted';
   const wins = e.actualWins ?? e.wins;
   const content = wins !== null ? `${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${e.bonus ? '<span class="bonus-label">✦ Campeão do torneio</span>' : ''}` : 'Mais uma aventura';
-  const value = counted ? `+ ${bounty(e.units * 100000)}` : 'Participação';
-  const description = counted ? e.bonus && !e.wins ? 'Recompensa extra pela conquista' : 'Recompensa conquistada' : 'Nesta semana, outro resultado seu já valeu a recompensa';
-  return `<article class="event-card ${e.status} ${e.bonus ? 'champion' : ''}"><div class="event-date"><strong>${e.label}</strong><small>${date(e.iso, { weekday: 'short' }).replace('.', '')}</small></div><div class="event-main"><strong>${content}</strong><p>${description}</p></div><div class="event-value">${value}</div></article>`;
+  const weekly = typeof e.countsWins === 'boolean';
+  const value = counted ? `+ ${bounty(e.units * 100000)}` : weekly ? 'Não soma' : 'Participação';
+  const description = weekly ? e.countsWins ? 'Resultado que conta na semana' : e.bonus ? 'As vitórias do outro dia já contam; o bônus de campeão é somado aqui.' : 'Vitórias registradas. O outro resultado da semana é o que conta.' : counted ? e.bonus && !e.wins ? 'Recompensa extra pela conquista' : 'Recompensa conquistada' : 'Nesta semana, outro resultado seu já valeu a recompensa';
+  return `<article class="event-card ${e.status} ${weekly ? 'weekly-result' : ''} ${e.bonus ? 'champion' : ''}"><div class="event-date"><strong>${e.label}</strong><small>${date(e.iso, { weekday: 'short' }).replace('.', '')}</small></div><div class="event-main"><strong>${content}</strong><p>${description}</p></div><div class="event-value">${value}</div></article>`;
 }
 function closeProfile(updateURL = true) {
   state.player = null;

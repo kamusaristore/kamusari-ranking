@@ -52,6 +52,7 @@
     monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
     return { index, label: `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}`, iso: date.toISOString().slice(0, 10), week: monday.toISOString().slice(0, 10) };
   }
+  function usesWeeklyBest(code) { return /^OP\d+$/i.test(code) && Number(code.slice(2)) >= 18; }
   function applyWeeklyBest(history) {
     const weeks = new Map();
     for (const event of history) {
@@ -65,8 +66,16 @@
       weeks.get(event.week).push(event);
     }
     for (const events of weeks.values()) {
-      const best = events.reduce((a, b) => b.wins > a.wins ? b : a);
+      const best = events.reduce((a, b) => b.wins > a.wins || (b.wins === a.wins && b.bonus > a.bonus) ? b : a);
+      // A .2 can carry both weekly titles so a spreadsheet MAX retains them.
+      // Each dated champion remains a title, but the carried bonus is not counted twice.
+      const champions = events.filter(e => e.bonus > 0);
+      const weeklyBonus = Math.max(champions.length, ...events.map(e => e.bonus));
+      const extraBonus = weeklyBonus - champions.length;
+      const bonusCarrier = champions.at(-1);
       for (const event of events) {
+        event.countsWins = event === best;
+        event.bonus = event.bonus > 0 ? 1 + (event === bonusCarrier ? extraBonus : 0) : 0;
         event.wins = event === best ? event.actualWins : 0;
         event.units = event.wins * 10 + event.bonus;
         event.status = event === best || event.bonus > 0 ? 'counted' : 'discarded';
@@ -114,5 +123,5 @@
   function filterPlayers(players, query, title) {
     return players.filter(p => normalize(p.name).includes(normalize(query)) && (!title || normalize(p.title) === normalize(title)));
   }
-  return { normalize, parseCSV, number, eventValue, dateColumn, parseSheet, filterPlayers, applyWeeklyBest, paginate };
+  return { normalize, parseCSV, number, eventValue, dateColumn, parseSheet, filterPlayers, applyWeeklyBest, usesWeeklyBest, paginate };
 });

@@ -95,3 +95,6 @@ A seção de homenagens é fixa na última temporada encerrada (segunda entrada 
 Os nomes dos três títulos abrem um diálogo com seus detentores por temporada encerrada. Cada nome abre o perfil daquela temporada. Perfis de temporada e de carreira exibem os títulos anteriores do jogador, usando Bandai ou aliases confirmados para a correspondência; a temporada em andamento não gera uma conquista passada. O quadro Melhor resultado foi retirado. `title-data.js` concentra essas regras, testadas em `title-data.test.cjs`.
 
 O carregamento do arquivo histórico compartilha as consultas em andamento e o cache das temporadas. Falhas parciais são indicadas na seção afetada, sem apresentar um histórico incompleto como definitivo. A planilha continua somente sendo consultada.
+
+
+A partir da OP18, o diário exibe o número real de vitórias de cada dia, inclusive do resultado não computado. O resultado usado na semana e os bônus aparecem identificados. A regra se aplica também às novas edições OP19 em diante. Um lançamento .2 que carrega dois títulos para a fórmula MAX não duplica o bônus já registrado no outro dia. Os totais oficiais da planilha permanecem a fonte da classificação.
