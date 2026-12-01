@@ -1,6 +1,6 @@
 # Créditos das imagens
 
-Imagens oficiais de ONE PIECE, usadas sem edição. Recortes e degradês são aplicados somente por CSS. ONE PIECE pertence a Eiichiro Oda / Shueisha / Toei Animation. Ranking da comunidade Kamusari.
+A cena de Wano e o Chopper são imagens oficiais de ONE PIECE sem edição. Os retratos dos títulos são restaurações com IA dos retratos oficiais anteriores, conforme descrito abaixo. Recortes, máscaras e degradês são aplicados por CSS. ONE PIECE pertence a Eiichiro Oda / Shueisha / Toei Animation. Ranking da comunidade Kamusari.
 
 | Uso / arquivo | Página de origem | Imagem original |
 | --- | --- | --- |
@@ -11,3 +11,13 @@ Imagens oficiais de ONE PIECE, usadas sem edição. Recortes e degradês são ap
 | Foto padrão / op-chopper.jpg | https://one-piece.com/character/chopper/index.html | https://one-piece.com/o/assets/images/anime/character/data/chopper/face.jpg |
 
 Os jogadores sem foto usam Chopper independentemente da recompensa. Fotos personalizadas pertencem aos próprios jogadores e são servidas pelo armazenamento de perfis. As imagens antigas `op-*.jpg` e `characters.js` foram mantidas no repositório por compatibilidade, mas não são mais usadas para escolher personagens pela recompensa.
+
+## Retratos dos títulos — restauração do visual anterior
+
+As cenas largas foram substituídas pelos retratos anteriores, restaurados com a ferramenta image_gen integrada para reduzir serrilhados e artefatos, buscando preservar pose e expressão. As restaurações são versões derivadas com IA; não são arquivos oficiais em alta resolução. O layout voltou aos personagens discretos no fundo dos cartões.
+
+- `op-roger-restored.png`: a partir de `op-roger.jpg`, https://one-piece.com/o/assets/images/anime/character/data/Gold_Roger/face.jpg
+- `op-shanks-restored.png`: a partir de `op-shanks.jpg`, https://one-piece.com/o/assets/images/anime/character/data/Shanks/face.jpg
+- `op-mihawk-restored.png`: a partir de `op-mihawk.jpg`, https://one-piece.com/o/assets/images/anime/character/data/Dracule_Mihawk/face.jpg
+
+Os prompts completos estão em [art-restoration-prompts.md](art-restoration-prompts.md). Os arquivos `op-*-wide.*` acima permanecem como referências da versão anterior e não são mais exibidos nos títulos.

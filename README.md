@@ -34,7 +34,7 @@ Arquivos publicados: `index.html`, `styles.css`, `app.js`, `ranking-data.js` e `
 
 Todos os jogadores usam Chopper como foto inicial. Uma foto de perfil aprovada substitui esse padrão; em caso de falha no carregamento, a interface volta ao Chopper. Não há associação de personagens por valor da recompensa.
 
-O topo usa uma cena de Luffy em Wano. Os títulos têm imagens maiores de Roger, Shanks e Mihawk. Publicar `op-chopper.jpg`, `op-wano-hero.png`, `op-roger-wide.jpg`, `op-shanks-wide.png` e `op-mihawk-wide.png`. Os arquivos de origem permanecem sem edição; enquadramentos e degradês são feitos em CSS. Fontes em `ART-SOURCES.md`.
+O topo usa uma cena de Luffy em Wano. Os títulos mantêm a composição anterior com Roger, Shanks e Mihawk discretos ao fundo, usando restaurações dos retratos originais. Publicar `op-chopper.jpg`, `op-wano-hero.png`, `op-roger-restored.png`, `op-shanks-restored.png` e `op-mihawk-restored.png`. Os retratos foram restaurados com image_gen; enquadramentos e degradês são feitos em CSS. Fontes em `ART-SOURCES.md`.
 
 ## Recompensas eternas
 

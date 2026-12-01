@@ -17,7 +17,7 @@ const dialog = $('profile-dialog');
 function titleClass(title) { return /rei dos piratas/i.test(title) ? 'king' : /yonkou/i.test(title) ? 'yonkou' : /shichibukai/i.test(title) ? 'shichi' : ''; }
 function badge(title) { return title ? `<span class="badge ${titleClass(title)}">${esc(title)}</span>` : '<span class="muted">—</span>'; }
 function portrait(character, className = '', decorative = false) {
-  return `<img class="${className}" src="${character.image || `op-${character.key}.jpg`}" alt="${decorative ? '' : esc(character.name)}" width="${character.image ? 1200 : 320}" height="${character.image ? 675 : 320}" loading="lazy">`;
+  return `<img class="${className}" src="${character.image || `op-${character.key}.jpg`}" alt="${decorative ? '' : esc(character.name)}" width="${character.image ? 1254 : 320}" height="${character.image ? 1254 : 320}" loading="lazy">`;
 }
 function displayName(p) { return window.PlayerAccount?.forPlayer(p.name)?.name || p.name; }
 function playerPortrait(p, className = '', decorative = true) {
@@ -37,7 +37,7 @@ function renderOverview() {
   const titles = ['Rei dos Piratas', 'Yonkou', 'Shichibukai'];
   $('title-holders').innerHTML = titles.map(title => {
     const players = d.players.filter(p => RankingData.normalize(p.title) === RankingData.normalize(title));
-    const legends = { 'Rei dos Piratas': { key: 'roger', image: 'op-roger-wide.jpg', name: 'Gol D. Roger', subtitle: 'O topo da grande era dos piratas' }, 'Yonkou': { key: 'shanks', image: 'op-shanks-wide.png', name: 'Shanks', subtitle: 'Os imperadores destes mares' }, 'Shichibukai': { key: 'mihawk', image: 'op-mihawk-wide.png', name: 'Dracule Mihawk', subtitle: 'Os grandes corsários da liga' } };
+    const legends = { 'Rei dos Piratas': { key: 'roger', image: 'op-roger-restored.png', name: 'Gol D. Roger', subtitle: 'O topo da grande era dos piratas' }, 'Yonkou': { key: 'shanks', image: 'op-shanks-restored.png', name: 'Shanks', subtitle: 'Os imperadores destes mares' }, 'Shichibukai': { key: 'mihawk', image: 'op-mihawk-restored.png', name: 'Dracule Mihawk', subtitle: 'Os grandes corsários da liga' } };
     const legend = legends[title];
     return `<article class="title-group ${titleClass(title)}"><div class="legend-art" aria-hidden="true">${portrait(legend, '', true)}</div><div class="legend-heading"><span class="eyebrow">${legend.subtitle}</span><h3>${title}</h3><span class="legend-count">${players.length} ${players.length === 1 ? 'pirata' : 'piratas'}</span></div><div class="title-people">${players.length ? players.map(p => playerButton(p, `<span>${esc(displayName(p))}</span><small>${bounty(p.bounty)}</small>`, 'title-person')).join('') : '<p class="muted">O próximo nome pode ser o seu.</p>'}</div></article>`;
   }).join('');
