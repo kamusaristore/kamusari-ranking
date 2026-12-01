@@ -69,21 +69,22 @@
     }
     ctx.drawImage(patch, 98, 1378, 560, 94);
 
-    // Keep the original logo's exact shape, using the same ink as the lettering.
-    const mark = document.createElement('canvas');
-    mark.width = logo.naturalWidth; mark.height = logo.naturalHeight;
-    const ink = mark.getContext('2d');
-    ink.drawImage(logo, 0, 0);
-    ink.globalCompositeOperation = 'source-in';
-    ink.fillStyle = '#2b211c'; ink.fillRect(0, 0, mark.width, mark.height);
-    ctx.drawImage(mark, 112, 1370, 185, 185 * mark.height / mark.width);
+    // The horizontal logo retains its original colors and proportions.
+    const width = 320, height = width * logo.naturalHeight / logo.naturalWidth;
+    ctx.drawImage(logo, 378 - width / 2, 1425 - height / 2, width, height);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(43,33,28,.28)'; ctx.lineWidth = .7;
+    ctx.beginPath();
+    ctx.moveTo(158, 1382); ctx.lineTo(598, 1382);
+    ctx.moveTo(158, 1468); ctx.lineTo(598, 1468);
+    ctx.stroke(); ctx.restore();
   }
   async function create({ name, bounty, avatar }) {
     if (!Number.isFinite(bounty) || bounty < 0) throw new Error('Aguarde a recompensa carregar antes de gerar o cartaz.');
     const [paper, photo, logo] = await Promise.all([
       loadImage('wanted-template.png', 'o modelo do cartaz'),
       loadImage(avatar || 'op-chopper.jpg', 'a foto do jogador'),
-      loadImage('kamusari.png', 'a logo da Kamusari')
+      loadImage('kamusari-horizontal.png', 'a logo da Kamusari')
     ]);
     const canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = HEIGHT;
     const ctx = canvas.getContext('2d', { alpha: false });
