@@ -12,13 +12,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="op-wano-hero.png">
   <link rel="stylesheet" href="styles.css?v=20261130-wano2">
-  <link rel="stylesheet" href="accounts.css?v=20261130-contas">
+  <link rel="stylesheet" href="accounts.css?v=20261130-aprovacoes">
   <script defer src="ranking-data.js?v=20261130"></script>
   <script defer src="career-data.js?v=20261130-eternas"></script>
   <script defer src="account-config.js?v=20261130-contas"></script>
   <script defer src="vendor/supabase-2.120.0.js"></script>
   <script defer src="profile-data.js?v=20261130-contas"></script>
-  <script defer src="accounts.js?v=20261130-wano"></script>
+  <script defer src="accounts.js?v=20261130-aprovacoes"></script>
   <script defer src="app.js?v=20261130-wano"></script>
 </head>
 <body>
@@ -28,6 +28,10 @@
     <nav aria-label="Navegação principal"><a href="#ranking">Ranking</a><a href="#titulos" id="titles-nav">Títulos</a><a href="#regras">Como funciona</a></nav>
     <div class="header-actions"><a class="community-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a loja</a><button id="open-account" class="small-button" type="button" hidden>Entrar</button></div>
   </header>
+  <aside id="approval-shortcut" class="approval-shortcut wrapper" aria-label="Administração da liga" hidden>
+    <div><span class="eyebrow">ADMINISTRAÇÃO DA LIGA</span><p id="approval-summary" role="status">Consultando solicitações…</p></div>
+    <button id="open-approvals" class="button primary" type="button">Aprovações de vínculo <span id="approval-count" class="approval-count" aria-hidden="true">…</span></button>
+  </aside>
   <main>
     <nav class="ranking-views wrapper" aria-label="Escolher ranking"><button type="button" data-ranking-view="season" aria-pressed="true">Temporadas</button><button type="button" data-ranking-view="eternal" aria-pressed="false"><span aria-hidden="true">∞</span> Recompensas eternas</button></nav>
     <div class="anime-backdrop" aria-hidden="true"></div>

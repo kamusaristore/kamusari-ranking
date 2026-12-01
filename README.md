@@ -49,10 +49,12 @@ Validar com `node --test ranking-data.test.cjs career-data.test.cjs`. Publicar t
 
 ## Contas dos jogadores
 
-O botão **Entrar** usa Google OAuth com PKCE e Supabase. O visitante pode consultar tudo sem conta. Após entrar, ele busca sua identidade no catálogo e pede o vínculo; a loja aprova em **Minha conta → Cadastros da liga**. Somente então pode alterar seu apelido público e sua foto. A identidade canônica, os links compartilhados e os resultados das temporadas permanecem os mesmos.
+O botão **Entrar** usa Google OAuth com PKCE e Supabase. O visitante pode consultar tudo sem conta. Após entrar, ele busca sua identidade no catálogo e pede o vínculo; a loja aprova pelo botão **Aprovações de vínculo**, em uma faixa no topo visível somente aos administradores. Somente então pode alterar seu apelido público e sua foto. A identidade canônica, os links compartilhados e os resultados das temporadas permanecem os mesmos.
 
 `accounts.js` implementa cadastro, aprovação, personalização e logout; `profile-data.js` aplica somente os campos públicos ao ranking. `account-config.js` contém apenas a URL e uma chave **publishable**, destinada ao navegador. Não colocar Client Secret, service_role ou chaves secretas nesses arquivos. O segredo Google está no provedor do Supabase. A biblioteca oficial vendorizada em `vendor/` tem versão e integridade registradas em `vendor/manifest.json`.
 
 A arquitetura e a manutenção estão em `supabase/SETUP.md`. As migrações ficam em `supabase/migrations/` e os testes de autorização em `supabase/tests/player_accounts.sql`. `privacidade.html` descreve o tratamento dos dados do cadastro.
 
 Validação: `node --test ranking-data.test.cjs career-data.test.cjs profile-data.test.cjs`. O ranking permanece utilizável quando o serviço de perfis falha. A troca de apelido nunca modifica a identidade usada nas recompensas eternas.
+
+Administradores veem o contador de vínculos pendentes antes das abas do ranking. O botão abre diretamente a fila, com filtros Pendentes, Aprovados e Todos. O contador é atualizado ao entrar, depois de cada ação, ao voltar à página e a cada minuto enquanto visível. A fila usa a função protegida existente `ranking_admin_claims`; nenhuma permissão de banco foi ampliada.
