@@ -51,11 +51,39 @@
     ctx.translate(x, y); ctx.scale(stretch ? width / measured : Math.min(1, width / measured), 1);
     ctx.fillText(text, 0, 0); ctx.restore();
   }
+  function brandFooter(ctx, paper, logo) {
+    // Replace only the tiny placeholder copy with paper from the blank name
+    // area. Feather the patch edges to retain the printed paper's texture.
+    const patch = document.createElement('canvas');
+    patch.width = 1344; patch.height = 226;
+    const fill = patch.getContext('2d');
+    fill.fillStyle = '#d6cbb8'; fill.fillRect(0, 0, patch.width, patch.height);
+    fill.drawImage(paper, 98, 1110, 560, 94, 0, 0, patch.width, patch.height);
+    fill.globalCompositeOperation = 'destination-in';
+    for (const [x, y, w, h] of [[0, 0, patch.width, 0], [0, 0, 0, patch.height]]) {
+      const fade = fill.createLinearGradient(x, y, w, h);
+      const edge = 10 / (w || h);
+      fade.addColorStop(0, 'transparent'); fade.addColorStop(edge, '#000');
+      fade.addColorStop(1 - edge, '#000'); fade.addColorStop(1, 'transparent');
+      fill.fillStyle = fade; fill.fillRect(0, 0, patch.width, patch.height);
+    }
+    ctx.drawImage(patch, 98, 1378, 560, 94);
+
+    // Keep the original logo's exact shape, using the same ink as the lettering.
+    const mark = document.createElement('canvas');
+    mark.width = logo.naturalWidth; mark.height = logo.naturalHeight;
+    const ink = mark.getContext('2d');
+    ink.drawImage(logo, 0, 0);
+    ink.globalCompositeOperation = 'source-in';
+    ink.fillStyle = '#2b211c'; ink.fillRect(0, 0, mark.width, mark.height);
+    ctx.drawImage(mark, 112, 1370, 185, 185 * mark.height / mark.width);
+  }
   async function create({ name, bounty, avatar }) {
     if (!Number.isFinite(bounty) || bounty < 0) throw new Error('Aguarde a recompensa carregar antes de gerar o cartaz.');
-    const [paper, photo] = await Promise.all([
+    const [paper, photo, logo] = await Promise.all([
       loadImage('wanted-template.png', 'o modelo do cartaz'),
-      loadImage(avatar || 'op-chopper.jpg', 'a foto do jogador')
+      loadImage(avatar || 'op-chopper.jpg', 'a foto do jogador'),
+      loadImage('kamusari.png', 'a logo da Kamusari')
     ]);
     const canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = HEIGHT;
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -69,6 +97,7 @@
     const nickname = name.toLocaleUpperCase('pt-BR');
     lettering(ctx, nickname, 517, 1218, Math.min(136, 1220 / Math.max(nickname.length, 1)), 780);
     lettering(ctx, bounty.toLocaleString('pt-BR', { maximumFractionDigits: 0 }), 542, 1343, 104, 560, true);
+    brandFooter(ctx, paper, logo);
     const jpeg = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Não foi possível gerar o JPEG.')), 'image/jpeg', .97));
     return new Blob([printDensity(new Uint8Array(await jpeg.arrayBuffer()))], { type: 'image/jpeg' });
   }
