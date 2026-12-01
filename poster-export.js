@@ -4,6 +4,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
   const WIDTH = 2480, HEIGHT = 3648;
+  const INK = '#2b211c';
 
   // Canvas JPEG encoders usually tag images as 96 dpi. Set the physical print
   // density without re-encoding pixels or adding another lossy compression pass.
@@ -69,15 +70,16 @@
     }
     ctx.drawImage(patch, 98, 1378, 560, 94);
 
-    // The horizontal logo retains its original colors and proportions.
+    // Match the poster's ink while preserving the logo's transparent shape.
     const width = 320, height = width * logo.naturalHeight / logo.naturalWidth;
-    ctx.drawImage(logo, 378 - width / 2, 1425 - height / 2, width, height);
-    ctx.save();
-    ctx.strokeStyle = 'rgba(43,33,28,.28)'; ctx.lineWidth = .7;
-    ctx.beginPath();
-    ctx.moveTo(158, 1382); ctx.lineTo(598, 1382);
-    ctx.moveTo(158, 1468); ctx.lineTo(598, 1468);
-    ctx.stroke(); ctx.restore();
+    const stamp = document.createElement('canvas');
+    stamp.width = Math.ceil(width * WIDTH / 1034);
+    stamp.height = Math.ceil(height * HEIGHT / 1521);
+    const ink = stamp.getContext('2d');
+    ink.drawImage(logo, 0, 0, stamp.width, stamp.height);
+    ink.globalCompositeOperation = 'source-in';
+    ink.fillStyle = INK; ink.fillRect(0, 0, stamp.width, stamp.height);
+    ctx.drawImage(stamp, 112, 1425 - height / 2, width, height);
   }
   async function create({ name, bounty, avatar }) {
     if (!Number.isFinite(bounty) || bounty < 0) throw new Error('Aguarde a recompensa carregar antes de gerar o cartaz.');
@@ -94,7 +96,7 @@
     ctx.fillStyle = '#d6cbb8'; ctx.fillRect(0, 0, 1034, 1521);
     ctx.drawImage(paper, 0, 0, 1034, 1521);
     cover(ctx, photo, 1034 * .0938, 1521 * .2104, 1034 * .8172, 1521 * .4252);
-    ctx.fillStyle = '#2b211c';
+    ctx.fillStyle = INK;
     const nickname = name.toLocaleUpperCase('pt-BR');
     lettering(ctx, nickname, 517, 1218, Math.min(136, 1220 / Math.max(nickname.length, 1)), 780);
     lettering(ctx, bounty.toLocaleString('pt-BR', { maximumFractionDigits: 0 }), 542, 1343, 104, 560, true);
