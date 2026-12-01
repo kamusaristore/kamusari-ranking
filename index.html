@@ -11,15 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="op-wano-hero.png">
-  <link rel="stylesheet" href="styles.css?v=20261130-titulos">
-  <link rel="stylesheet" href="accounts.css?v=20261130-aprovacoes">
+  <link rel="stylesheet" href="styles.css?v=20261201-cartaz-faccoes">
+  <link rel="stylesheet" href="accounts.css?v=20261201-cartaz-faccoes">
   <script defer src="ranking-data.js?v=20261130"></script>
   <script defer src="career-data.js?v=20261130-eternas"></script>
-  <script defer src="account-config.js?v=20261130-contas"></script>
+  <script defer src="account-config.js?v=20261201-cartaz-faccoes"></script>
   <script defer src="vendor/supabase-2.120.0.js"></script>
-  <script defer src="profile-data.js?v=20261130-contas"></script>
-  <script defer src="accounts.js?v=20261130-aprovacoes"></script>
-  <script defer src="app.js?v=20261130-titulos"></script>
+  <script defer src="profile-data.js?v=20261201-cartaz-faccoes"></script>
+  <script defer src="accounts.js?v=20261201-cartaz-faccoes"></script>
+  <script defer src="app.js?v=20261201-cartaz-faccoes"></script>
 </head>
 <body>
   <a class="skip" href="#ranking">Pular para o ranking</a>
@@ -54,7 +54,7 @@
       <div class="ranking-panel">
         <div class="filters"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">Buscar jogador</span><input id="search" type="search" placeholder="Encontre seu nome na tripulação…" autocomplete="off"></label><label id="title-filter-control"><span class="sr-only">Filtrar por título</span><select id="title-filter"><option value="">Todos os títulos</option><option>Rei dos Piratas</option><option>Yonkou</option><option>Shichibukai</option></select></label></div>
         <div class="table-meta"><span id="results-count" aria-live="polite">Carregando jogadores…</span><span>Clique no nome para ver o histórico</span></div>
-        <div class="table-scroll"><table><caption class="sr-only">Classificação e recompensas. Abra o perfil para acompanhar a jornada de cada pirata.</caption><thead><tr><th scope="col">POS.</th><th scope="col">PIRATA</th><th scope="col" class="align-right">RECOMPENSA</th><th scope="col" class="title-col" id="context-column">TÍTULO</th><th scope="col" class="align-right points-col">VITÓRIAS</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty">Buscando os dados da temporada…</td></tr></tbody></table></div>
+        <div class="table-scroll"><table><caption class="sr-only">Classificação e recompensas. Abra o perfil para acompanhar a jornada de cada jogador.</caption><thead><tr><th scope="col">POS.</th><th scope="col">JOGADOR</th><th scope="col" class="align-right">RECOMPENSA</th><th scope="col" class="title-col" id="context-column">TÍTULO</th><th scope="col" class="align-right points-col">VITÓRIAS</th></tr></thead><tbody id="ranking-body"><tr><td colspan="5" class="empty">Buscando os dados da temporada…</td></tr></tbody></table></div>
         <p class="table-foot">Cada nome tem uma história. Abra um perfil para ver conquistas, recompensas e participações.</p>
       </div>
     </section>

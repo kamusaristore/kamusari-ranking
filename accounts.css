@@ -60,3 +60,18 @@
 @media(max-width:700px){.approval-shortcut{flex-direction:column;align-items:stretch;gap:16px;padding:18px;margin-top:18px}.approval-shortcut p{font-size:.875rem}#open-approvals{width:100%;font-size:.9rem;padding-inline:12px}.approvals-panel .account-admin-heading{gap:10px}.approval-filters{gap:6px}.approval-filters button{flex:1;padding-inline:8px}}
 
 @media(max-width:480px){.site-header #titles-nav{display:none}.site-header{gap:10px}}
+
+.faction-choice{border:0;padding:0;margin:24px 0}
+.faction-choice legend{font-weight:600;margin-bottom:12px}
+.faction-choice>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.faction-option{display:flex;position:relative;align-items:center;gap:12px;padding:16px 12px;border:1px solid #52606b;border-radius:8px;cursor:pointer;background:#ffffff03}
+.faction-option input{accent-color:#df9c80;width:18px;height:18px;margin:0;flex-shrink:0}
+.faction-option-icon{font:1.65rem Georgia,serif;color:#deb296}
+.faction-option strong,.faction-option small{display:block}
+.faction-option small{font-size:.74rem;color:var(--muted);margin-top:4px}
+.faction-option:has(input:checked){background:#71332930;border-color:#d4987a;box-shadow:inset 0 0 0 1px #d4987a}
+.faction-option.faction-marine input{accent-color:#90c9ed}
+.faction-option.faction-marine .faction-option-icon{color:#9dd4f8}
+.faction-option.faction-marine:has(input:checked){background:#2b5b8138;border-color:#8bc5ee;box-shadow:inset 0 0 0 1px #8bc5ee}
+.faction-option:has(input:focus-visible){outline:2px solid white;outline-offset:3px}
+@media(max-width:440px){.faction-choice>div{gap:8px}.faction-option{flex-wrap:wrap;padding:12px;gap:9px}.faction-option>span:last-child{flex-basis:100%}.faction-option small{font-size:.7rem}}

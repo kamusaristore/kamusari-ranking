@@ -19,7 +19,13 @@ test('avatar paths cannot inject remote URLs or escape the image bucket',()=>{
 test('profile projection keeps identity keys and omits sensitive extra fields',()=>{
   const row={player_key:'arkros',display_name:'Novo apelido',avatar_path:null,email:'private@example.invalid',user_id:'private',bounty:999};
   const profiles=P.index([row]);
-  assert.deepEqual(P.get(profiles,'ARKROS'),{displayName:'Novo apelido',avatarPath:null});
+  assert.deepEqual(P.get(profiles,'ARKROS'),{displayName:'Novo apelido',avatarPath:null,faction:'pirate'});
   assert.equal(row.player_key,'arkros');
   assert.equal(P.get(profiles,'Novo apelido'),null);
+});
+test('only known factions are exposed and missing preferences preserve the pirate style',()=>{
+  const map=P.index([{player_key:'vt',display_name:'VT',faction:'marine'},{player_key:'arkros',display_name:'Arkros',faction:'pirate'},{player_key:'unknown',display_name:'Unknown',faction:'<script>'}]);
+  assert.equal(P.get(map,'VT').faction,'marine');
+  assert.equal(P.get(map,'ARKROS').faction,'pirate');
+  assert.equal(P.get(map,'unknown').faction,'pirate');
 });

@@ -17,7 +17,8 @@ main{position:relative;isolation:isolate}.anime-backdrop{position:absolute;inset
 @media(max-width:700px){.ranking-views{padding-top:20px;gap:8px}.ranking-views button{font-size:.8rem;padding:10px 12px;min-height:48px;flex:1}.ranking-views button span{font-size:1.4rem}.legacy-summary{grid-template-columns:1fr 1fr;padding:16px;gap:16px}.legacy-summary>div+div{padding-left:12px}.legacy-summary>div:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.legacy-summary strong{font-size:1.45rem}.legacy-summary span{font-size:.64rem}.legacy-intro{font-size:.9rem}.career-season{display:grid;grid-template-columns:48px minmax(0,1fr);padding:16px;gap:12px}.career-season-code{min-width:0;font-size:1.4rem}.career-season-main p{font-size:.8rem}.career-season-value{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}.career-season-value strong{font-size:1.5rem}.career-season-value button{font-size:.85rem;padding:9px 14px}.career-intro{font-size:.875rem}.eternal-view .hero{padding-top:32px}}
 
 /* Wano hero. The title cards retain their original background composition. */
-.anime-backdrop{height:760px;background:linear-gradient(90deg,#0c1015 5%,#0c1015e8 25%,#0c10151a 55%,#0c101533 100%),url('op-wano-hero.png') right 45px/auto 660px no-repeat;opacity:1;mask-image:linear-gradient(#000 60%,transparent 100%)}
+.anime-backdrop{height:800px;background:none;opacity:1;overflow:hidden;mask-image:linear-gradient(180deg,transparent 0,#000 90px,#000 58%,transparent 100%)}
+.anime-backdrop:before{content:'';position:absolute;inset:0 0 0 auto;width:min(100%,1600px);background:url('op-wano-hero.png') center/cover no-repeat;mask-image:linear-gradient(90deg,transparent 0,#000 40%)}
 .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:80px;padding-block:52px 70px}
 .hero-copy{position:relative;z-index:1;max-width:540px}.hero-description{color:#d6dbe1}
 .wanted-stage{min-width:0;min-height:500px}.wanted-stage:before,.wanted-stage:after{display:none}
@@ -26,3 +27,30 @@ main{position:relative;isolation:isolate}.anime-backdrop{position:absolute;inset
 @media(min-width:701px) and (max-width:1050px){.hero{gap:20px}.anime-backdrop{background-size:auto,auto 610px}}
 @media(max-width:700px){.anime-backdrop{display:none}.hero,.eternal-view .hero{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:22px 40px}.hero:before{content:'';display:block;aspect-ratio:16/9;width:100%;background:url('op-wano-hero.png') center/cover no-repeat;border-radius:8px;box-shadow:0 12px 36px #0005}.hero-copy{max-width:none;text-shadow:none}.hero h1{font-size:clamp(3rem,11.6vw,4.4rem)}.hero-description{text-shadow:none}.wanted-stage{min-height:450px}.wanted-poster{max-width:calc(100% - 24px);min-height:420px}}
 @media(max-width:380px){.site-header nav{display:none}.site-header{gap:8px}.site-header .brand{gap:8px}.site-header .brand small{letter-spacing:.1em}}
+
+/* The printed WANTED artwork, with live portrait, nickname and bounty. */
+.wanted-stage{min-height:0;padding:14px 0 8px}
+.wanted-poster.wanted-classic{display:block;width:340px;max-width:calc(100% - 28px);min-height:0;padding:0;border:0;background:none;box-shadow:none;transform:rotate(2deg);color:#251b17;text-align:center}
+.wanted-classic:before,.wanted-classic:after{display:none}
+.wanted-classic:hover{transform:rotate(0deg) translateY(-4px)}
+.wanted-classic:focus-visible{outline:3px solid var(--gold);outline-offset:8px}
+.wanted-paper{position:relative;display:block;width:100%;aspect-ratio:1034/1521;background:#d6cbb8;box-shadow:0 22px 65px #0009;overflow:hidden}
+.wanted-template{display:block;width:100%;height:100%;object-fit:fill;position:absolute;inset:0}
+.wanted-photo{position:absolute;left:9.38%;top:21.04%;width:81.72%;height:42.52%;object-fit:cover;object-position:center;filter:none}
+.wanted-lettering{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:#2b211c;font-family:Georgia,'Times New Roman',serif;font-weight:900}
+.wanted-dynamic-bounty{font-size:104px;font-weight:900}
+.wanted-caption{display:block;color:#c6bfae;font:500 .72rem/1.6 var(--font);letter-spacing:.08em;text-transform:uppercase;padding-top:16px;text-shadow:0 2px 4px #000}
+.wanted-caption>span{display:block;color:#f1d7a4;font-weight:700;letter-spacing:.13em;margin-top:3px}
+.faction-badge{display:inline-flex;align-items:center;gap:5px;border:1px solid #da9b7750;border-radius:4px;padding:2px 7px;font:600 .67rem/1.5 var(--font);letter-spacing:.04em;color:#e9baa0;background:#6d302b20;white-space:nowrap}
+.faction-badge>span{font:normal .92rem/1 Georgia,serif}
+.faction-badge.faction-marine{color:#a9d6fa;background:#3776a51a;border-color:#86bde54d}
+.pirate-identity .name-button{display:block}.pirate-identity .faction-badge{margin-top:5px}
+#ranking-body .ranking-faction-pirate td:first-child{box-shadow:inset 3px 0 #ad6653}
+#ranking-body .ranking-faction-marine{background:linear-gradient(90deg,#24527b24,transparent 70%)}
+#ranking-body .ranking-faction-marine td:first-child{box-shadow:inset 3px 0 #7abbe8;color:#a9d6fa}
+.ranking-faction-marine .rank-avatar{border-color:#6cb2df99}
+.ranking-faction-marine .name-button{color:#c3e5ff}
+.profile-faction-marine{background:linear-gradient(120deg,#21446455,transparent);border-top:2px solid #83bde6}
+.profile-faction-pirate{border-top:2px solid #b96a55}
+.profile-heading>.faction-badge{margin-right:8px}
+@media(max-width:700px){.wanted-poster.wanted-classic{width:300px}.wanted-stage{padding-top:10px;padding-bottom:12px}.pirate-identity{gap:10px}.faction-badge{font-size:.62rem}.wanted-caption{font-size:.68rem}}

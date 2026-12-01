@@ -21,3 +21,7 @@ As cenas largas foram substituídas pelos retratos anteriores, restaurados com a
 - `op-mihawk-restored.png`: a partir de `op-mihawk.jpg`, https://one-piece.com/o/assets/images/anime/character/data/Dracule_Mihawk/face.jpg
 
 Os prompts completos estão em [art-restoration-prompts.md](art-restoration-prompts.md). Os arquivos `op-*-wide.*` acima permanecem como referências da versão anterior e não são mais exibidos nos títulos.
+# Cartaz dinâmico · 01/12/2026
+
+`wanted-template.png` é o modelo de papel do cartaz aprovado no chat, preparado com a ferramenta nativa de edição de imagens. A foto, o apelido e o valor são sobrepostos pelo site e acompanham o jogador que lidera a visão selecionada. O prompt está em `wanted-template-prompt.md`. A imagem de Wano continua sendo a mesma; as máscaras de degradê agora acompanham a área efetiva da arte em telas largas.
+

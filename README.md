@@ -58,3 +58,9 @@ A arquitetura e a manutenção estão em `supabase/SETUP.md`. As migrações fic
 Validação: `node --test ranking-data.test.cjs career-data.test.cjs profile-data.test.cjs`. O ranking permanece utilizável quando o serviço de perfis falha. A troca de apelido nunca modifica a identidade usada nas recompensas eternas.
 
 Administradores veem o contador de vínculos pendentes antes das abas do ranking. O botão abre diretamente a fila, com filtros Pendentes, Aprovados e Todos. O contador é atualizado ao entrar, depois de cada ação, ao voltar à página e a cada minuto enquanto visível. A fila usa a função protegida existente `ranking_admin_claims`; nenhuma permissão de banco foi ampliada.
+# Atualização de 01/12/2026
+
+O cartaz do topo usa o modelo de impressão aprovado, preenchido com foto, apelido e recompensa atuais. Em Minha conta, jogadores vinculados podem escolher Pirata ou Marinha; a escolha aparece no perfil e na tabela, com símbolo e cores próprias, e não muda a pontuação. A arte de Wano tem degradê no topo, na lateral e embaixo, inclusive em monitores largos.
+
+BRVT MESSI foi unificado com VT na planilha: 16/09 recebeu 2 vitórias; 20/09 passou a X por ser o menor resultado da semana. O vínculo existente de VT foi preservado e os dois apelidos foram adicionados ao catálogo de cadastro.
+

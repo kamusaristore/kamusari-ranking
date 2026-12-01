@@ -14,13 +14,17 @@
   window.PlayerAccount = {
     forPlayer(name) {
       const p = ProfileData.get(profiles, name);
-      return p ? {name:p.displayName,avatar:ProfileData.avatarURL(config.url,p.avatarPath)} : null;
+      return p ? {name:p.displayName,avatar:ProfileData.avatarURL(config.url,p.avatarPath),faction:p.faction} : null;
     },
     refresh: () => refreshPublic(true)
   };
   function message(text, error = false) { status.textContent = text; status.classList.toggle('error', error); }
   function changed() { window.dispatchEvent(new Event('player-profiles-changed')); }
   function nameFor(key) { return catalog.find(p => p.player_key === key)?.canonical_name || key; }
+  function factionChoices(value) {
+    const selected=value==='marine'?'marine':'pirate';
+    return '<fieldset class="faction-choice"><legend>Seu lado nos mares</legend><div>'+[['pirate','☠','Pirata','Vermelho e dourado'],['marine','⚓','Marinha','Azul e branco']].map(([key,icon,label,detail])=>'<label class="faction-option faction-'+key+'"><input type="radio" name="faction" value="'+key+'" '+(key===selected?'checked':'')+'><span class="faction-option-icon" aria-hidden="true">'+icon+'</span><span><strong>'+label+'</strong><small>'+detail+'</small></span></label>').join('')+'</div><p class="account-fine">A escolha aparece no ranking e pode ser alterada quando quiser.</p></fieldset>';
+  }
   async function rpc(name, args) {
     const {data,error} = await client.rpc(name,args);
     if (error) throw error;
@@ -28,7 +32,7 @@
   }
   async function refreshPublic(force = false) {
     if (!client || (!force && Date.now()-loadedAt<60000)) return;
-    try { profiles = ProfileData.index(await rpc('ranking_public_profiles')); loadedAt=Date.now(); changed(); }
+    try { profiles = ProfileData.index(await rpc('ranking_public_profiles_v2')); loadedAt=Date.now(); changed(); }
     catch { /* Public ranking remains available using the last successful profile read. */ }
   }
   async function loadAccount() {
@@ -89,7 +93,7 @@
     const heading='<div class="account-session"><div><strong>'+escape(user.user_metadata?.full_name || 'Sua conta Google')+'</strong><span>'+escape(user.email)+'</span></div><button type="button" class="small-button" data-account-action="logout">Sair</button></div>';
     let body;
     if (approved) {
-      body='<div class="account-verified"><span class="badge">Perfil vinculado</span><p>Histórico de <strong>'+escape(nameFor(own.player_key))+'</strong></p></div><form id="account-profile-form"><div class="avatar-editor">'+(avatar?'<img src="'+escape(avatar)+'" alt="Sua foto pública" width="96" height="96">':'<img src="op-chopper.jpg" alt="Chopper, foto padrão" width="96" height="96">')+'<label>Foto do perfil<input id="account-photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG ou WebP. Sua foto ficará pública.</small></label></div><label class="account-field">Apelido no ranking<input id="account-display-name" type="text" minlength="2" maxlength="30" required value="'+escape(current?.display_name)+'" autocomplete="nickname"></label><label class="account-check"><input id="account-remove-photo" type="checkbox">Usar Chopper como foto</label><p class="account-fine">Você continua com o mesmo histórico em todas as temporadas.</p><button class="button primary" type="submit">Salvar perfil</button></form>';
+      body='<div class="account-verified"><span class="badge">Perfil vinculado</span><p>Histórico de <strong>'+escape(nameFor(own.player_key))+'</strong></p></div><form id="account-profile-form"><div class="avatar-editor">'+(avatar?'<img src="'+escape(avatar)+'" alt="Sua foto pública" width="96" height="96">':'<img src="op-chopper.jpg" alt="Chopper, foto padrão" width="96" height="96">')+'<label>Foto do perfil<input id="account-photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG ou WebP. Sua foto ficará pública.</small></label></div><label class="account-field">Apelido no ranking<input id="account-display-name" type="text" minlength="2" maxlength="30" required value="'+escape(current?.display_name)+'" autocomplete="nickname"></label>'+factionChoices(current?.faction)+'<label class="account-check"><input id="account-remove-photo" type="checkbox">Usar Chopper como foto</label><p class="account-fine">Você continua com o mesmo histórico em todas as temporadas.</p><button class="button primary" type="submit">Salvar perfil</button></form>';
     } else {
       const note=claim?.status==='pending'?'<div class="account-pending"><strong>Aguardando a loja</strong><p>Sua solicitação para <b>'+escape(nameFor(claim.player_key))+'</b> foi enviada. A organização vai conferir se o perfil é seu.</p><button type="button" class="small-button" data-account-action="reload">Verificar aprovação</button></div>':claim?.status==='rejected'?'<div class="account-pending"><strong>Confira o nome do jogador</strong><p>O vínculo não foi aprovado ou foi removido. Fale com a organização se precisar de ajuda.</p></div>':'';
       body=note+'<form id="account-claim-form"><label class="account-field">'+(claim?'Solicitar outro perfil':'Qual é o seu nome no ranking?')+'<input id="account-player-search" type="search" placeholder="Busque seu nome ou apelido" autocomplete="off"></label><div id="account-player-results" class="account-player-results" aria-label="Escolher jogador"></div><p class="account-fine">Não encontrou seu nome? Fale com a organização para conferir seu cadastro.</p></form>';
@@ -154,6 +158,7 @@
     event.preventDefault();
     if(event.target.id!=='account-profile-form')return;
     const displayName=el('account-display-name').value.trim(),file=el('account-photo').files[0],remove=el('account-remove-photo').checked;
+    const faction=event.target.elements.faction.value;
     action(async()=>{
       const old=own.profile?.avatar_path;
       let path=remove?null:old;
@@ -161,10 +166,10 @@
         const blob=await preparePhoto(file);path=user.id+'/'+crypto.randomUUID()+'.jpg';
         const {error}=await client.storage.from('ranking-avatars').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});if(error)throw error;
       }
-      await rpc('ranking_save_profile',{p_display_name:displayName,p_avatar_path:path});
+      await rpc('ranking_save_profile_details',{p_display_name:displayName,p_avatar_path:path,p_faction:faction});
       // Clean up only after the server has confirmed the new profile; an ambiguous failure must not delete its photo.
       if(old&&old!==path)await client.storage.from('ranking-avatars').remove([old]);
-    },'Perfil salvo. Seu apelido e sua foto já aparecem no ranking.');
+    },'Perfil salvo. Seu apelido, foto e facção já aparecem no ranking.');
   });
   content.addEventListener('click',async event=>{
     const button=event.target.closest('button');if(!button||busy)return;

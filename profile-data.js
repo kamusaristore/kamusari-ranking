@@ -7,7 +7,7 @@
     const map = new Map();
     for (const row of rows || []) {
       if (typeof row.player_key !== 'string' || typeof row.display_name !== 'string') continue;
-      map.set(row.player_key, { displayName: row.display_name, avatarPath: row.avatar_path || null });
+      map.set(row.player_key, { displayName: row.display_name, avatarPath: row.avatar_path || null, faction: row.faction === 'marine' ? 'marine' : 'pirate' });
     }
     return map;
   }
