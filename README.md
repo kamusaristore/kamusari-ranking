@@ -32,9 +32,9 @@ Arquivos publicados: `index.html`, `styles.css`, `app.js`, `ranking-data.js` e `
 
 ## Identidade visual
 
-`characters.js` mantém uma coleção finita de dez personagens, escolhidos pela proximidade da recompensa em berries. As faixas usam os maiores resultados históricos das temporadas como referência. O valor do ranking nunca é alterado pelo retrato. Fontes de imagens e das recompensas históricas estão em `ART-SOURCES.md`.
+Todos os jogadores usam Chopper como foto inicial. Uma foto de perfil aprovada substitui esse padrão; em caso de falha no carregamento, a interface volta ao Chopper. Não há associação de personagens por valor da recompensa.
 
-Publicar também `characters.js` e os arquivos `op-*.jpg` usados pela coleção e pelos fundos. A interface para jogadores apresenta vitórias, conquistas e berries; a estrutura da planilha permanece apenas neste documento técnico.
+O topo usa uma cena de Luffy em Wano. Os títulos têm imagens maiores de Roger, Shanks e Mihawk. Publicar `op-chopper.jpg`, `op-wano-hero.png`, `op-roger-wide.jpg`, `op-shanks-wide.png` e `op-mihawk-wide.png`. Os arquivos de origem permanecem sem edição; enquadramentos e degradês são feitos em CSS. Fontes em `ART-SOURCES.md`.
 
 ## Recompensas eternas
 
@@ -44,7 +44,7 @@ A aba `?visao=eternas` soma as recompensas oficiais de OP15, OP16 e OP17. O perf
 
 Empates no total usam conquistas de campeão e depois ordem alfabética. O total nunca é apresentado a partir de um carregamento incompleto: se qualquer temporada falhar, permanece o último conjunto completo da sessão ou aparece um aviso para tentar novamente.
 
-Validar com `node --test ranking-data.test.cjs career-data.test.cjs`. Publicar também `career-data.js`. A revisão da escala visual dos personagens permanece adiada, conforme solicitado.
+Validar com `node --test ranking-data.test.cjs career-data.test.cjs`. Publicar também `career-data.js`.
 
 
 ## Contas dos jogadores
