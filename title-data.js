@@ -5,7 +5,7 @@
   'use strict';
   const TITLES = ['Rei dos Piratas', 'Yonkou', 'Shichibukai'];
   // The season registry is newest first. Ranking filters never alter this archive.
-  function completed(seasons) { return seasons.slice(1); }
+  function completed(seasons) { return seasons.some(s => s.status) ? seasons.filter(s => s.status === 'archived') : seasons.slice(1); }
   function latestCompleted(seasons) { return completed(seasons)[0] || null; }
   function holders(season, title) {
     return (season?.data?.players || []).filter(p => D.normalize(p.title) === D.normalize(title));

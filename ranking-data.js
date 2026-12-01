@@ -104,6 +104,17 @@
       const bountyValue = number(row[bi]);
       const bounty = bountyValue ?? (officialPoints === null ? null : Math.round(officialPoints * 1e6));
       const history = dates.map(date => ({ ...date, ...eventValue(row[date.index]) }));
+      for (const event of history) {
+        const info = options.events?.find(e => e.date === event.iso);
+        if (info?.eligible === false && event.status !== 'absent') {
+          event.actualWins = event.wins;
+          event.actualChampion = event.bonus > 0;
+          event.participants = info.participants;
+          event.excluded = true;
+          event.status = 'ineligible';
+          event.wins = 0; event.bonus = 0; event.units = 0;
+        }
+      }
       if (options.weeklyBest) applyWeeklyBest(history);
       const recorded = history.filter(e => e.status !== 'absent');
       const counted = history.filter(e => e.status === 'counted');
@@ -115,7 +126,7 @@
           best: counted.length ? Math.max(...counted.map(e => e.wins)) : null, last: recorded.at(-1)?.iso ?? null, units: cumulative },
         mismatch: officialPoints !== null && Math.round(officialPoints * 10) !== cumulative };
     });
-    if (!players.length) throw new Error('Nenhum jogador foi encontrado');
+    if (!players.length && !options.allowEmpty) throw new Error('Nenhum jogador foi encontrado');
     players.sort((a, b) => (b.bounty ?? -1) - (a.bounty ?? -1) || (b.officialPoints ?? -1) - (a.officialPoints ?? -1) || a.sourceIndex - b.sourceIndex);
     players.forEach((p, i) => { p.rank = i + 1; });
     return { players, dates, latest: dates.filter(d => players.some(p => p.history.some(e => e.iso === d.iso && e.status !== 'absent'))).at(-1)?.iso ?? null };

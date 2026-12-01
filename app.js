@@ -1,7 +1,6 @@
-/* Kamusari ranking refresh · 2026-11-30. Scores remain owned by Google Sheets. */
+/* Kamusari ranking refresh · 2026-11-30. Results are administered in the league database. */
 'use strict';
-const SHEET_ID = '1Ad8kI9Bp_-4EoFWJQBEb-fCh5tNDEmEujLTdZpX1npQ';
-const SEASONS = [
+let SEASONS = [
   { id: 'op18', name: 'The Dominance of God', code: 'OP18', gid: '1643224615', year: 2026 },
   { id: 'op17', name: "The World's Strongest Warriors", code: 'OP17', gid: '34554867', year: 2026 },
   { id: 'op16', name: 'The Time of Battle', code: 'OP16', gid: '53154588', year: 2026 },
@@ -72,9 +71,9 @@ function renderOverview() {
   renderMode();
   const s = state.season, leader = d.players[0];
   $('hero-facts').innerHTML = isEternal() ? `<span><strong>${d.seasons.length} temporadas</strong>Uma história contínua</span><span><strong>${d.players.length}</strong>Jogadores no ranking</span><span><strong>${d.latest ? shortDate(d.latest) : '—'}</strong>Último torneio</span>` : `<span><strong>${esc(s.name)} <small>· ${s.code}</small></strong>Temporada selecionada</span><span><strong>${d.players.length}</strong>Jogadores no ranking</span><span><strong>${d.latest ? shortDate(d.latest) : '—'}</strong>Último torneio</span>`;
-  $('wanted-stage').innerHTML = playerButton(leader, wantedPoster(leader), 'wanted-poster wanted-classic');
+  $('wanted-stage').innerHTML = leader ? playerButton(leader, wantedPoster(leader), 'wanted-poster wanted-classic') : '<div class="wanted-placeholder">WANTED<span>A próxima jornada está começando.</span></div>';
   const posterName = $('wanted-stage').querySelector('.wanted-dynamic-name');
-  if (posterName.getComputedTextLength() > 780) {
+  if (posterName && posterName.getComputedTextLength() > 780) {
     posterName.setAttribute('textLength','780');
     posterName.setAttribute('lengthAdjust','spacingAndGlyphs');
   }
@@ -183,10 +182,9 @@ async function loadSeason(season, force = false) {
   const request = (async () => {
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 20000);
     try {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${season.gid}&_=${Date.now()}`;
-      const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const parsed = RankingData.parseSheet(await response.text(), season.year, { weeklyBest: RankingData.usesWeeklyBest(season.code) }), time = Date.now();
+      const snapshot = await window.RankingSource.load();
+      const meta = snapshot.seasons.find(s => s.id === season.id);
+      const parsed = RankingData.parseSheet(snapshot.csv[season.id], season.year, { weeklyBest: RankingData.usesWeeklyBest(season.code), events: meta.events, allowEmpty: true }), time = Date.now();
       state.cache.set(season.id, { data: parsed, time });
       if (!isEternal() && state.season.id === season.id) { renderOverview(); showUpdated(time); }
       return true;
@@ -232,6 +230,7 @@ function renderMode() {
   $('hero-description').innerHTML = eternal ? 'Todas as temporadas. Todas as conquistas.<br>Um cartaz que carrega a sua história inteira.' : 'Cada vitória aumenta sua recompensa.<br>Acompanhe quem está fazendo história nos mares.';
 }
 async function loadCurrent(force = false) {
+  try { await syncCatalog(force); } catch { setStatus('Não foi possível atualizar os dados da liga. Tente novamente.', true); return false; }
   const results = await Promise.all([isEternal() ? loadCareer(force) : loadSeason(state.season, force), loadTitleSeasons(force)]);
   return results[0];
 }
@@ -331,7 +330,7 @@ function chart(p) {
 }
 function renderHistory() {
   const p = state.player; if (!p) return;
-  const events = p.history.filter(e => ['counted', 'discarded'].includes(e.status) && (state.historyFilter === 'all' || (state.historyFilter === 'champion' ? e.bonus > 0 : e.status === state.historyFilter))).slice().reverse();
+  const events = p.history.filter(e => ['counted', 'discarded', 'ineligible'].includes(e.status) && (state.historyFilter === 'all' || (state.historyFilter === 'champion' ? (e.bonus > 0 || e.actualChampion) : e.status === state.historyFilter))).slice().reverse();
   const groups = new Map();
   events.forEach(e => { if (!groups.has(e.week)) groups.set(e.week, []); groups.get(e.week).push(e); });
   const explanation = RankingData.usesWeeklyBest(state.season.code) ? '<p class="history-explainer weekly-explainer">As vitórias dos dois dias ficam registradas. Só o melhor resultado da semana conta para a recompensa; os bônus de campeão são preservados.</p>' : '';
@@ -344,10 +343,10 @@ function renderHistory() {
 function eventCard(e) {
   const counted = e.status === 'counted';
   const wins = e.actualWins ?? e.wins;
-  const content = wins !== null ? `${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${e.bonus ? '<span class="bonus-label">✦ Campeão do torneio</span>' : ''}` : 'Mais uma aventura';
+  const content = wins !== null ? `${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${e.bonus || e.actualChampion ? '<span class="bonus-label">✦ Campeão do torneio</span>' : ''}` : 'Mais uma aventura';
   const weekly = typeof e.countsWins === 'boolean';
-  const value = counted ? `+ ${bounty(e.units * 100000)}` : weekly ? 'Não soma' : 'Participação';
-  const description = weekly ? e.countsWins ? 'Resultado que conta na semana' : e.bonus ? 'As vitórias do outro dia já contam; o bônus de campeão é somado aqui.' : 'Vitórias registradas. O outro resultado da semana é o que conta.' : counted ? e.bonus && !e.wins ? 'Recompensa extra pela conquista' : 'Recompensa conquistada' : 'Nesta semana, outro resultado seu já valeu a recompensa';
+  const value = e.excluded ? 'Não contabiliza' : counted ? `+ ${bounty(e.units * 100000)}` : weekly ? 'Não soma' : 'Participação';
+  const description = e.excluded ? `${e.participants} participantes. Mínimo de 7 para gerar recompensa; resultado preservado no histórico.` : weekly ? e.countsWins ? 'Resultado que conta na semana' : e.bonus ? 'As vitórias do outro dia já contam; o bônus de campeão é somado aqui.' : 'Vitórias registradas. O outro resultado da semana é o que conta.' : counted ? e.bonus && !e.wins ? 'Recompensa extra pela conquista' : 'Recompensa conquistada' : 'Nesta semana, outro resultado seu já valeu a recompensa';
   return `<article class="event-card ${e.status} ${weekly ? 'weekly-result' : ''} ${e.bonus ? 'champion' : ''}"><div class="event-date"><strong>${e.label}</strong><small>${date(e.iso, { weekday: 'short' }).replace('.', '')}</small></div><div class="event-main"><strong>${content}</strong><p>${description}</p></div><div class="event-value">${value}</div></article>`;
 }
 function closeProfile(updateURL = true) {
@@ -459,8 +458,14 @@ window.addEventListener('popstate', applyRoute);
 window.addEventListener('hashchange', applyRoute);
 setInterval(() => { if (!document.hidden) loadCurrent(true); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCurrent(); });
-$('season').innerHTML = SEASONS.map(s => `<option value="${s.id}">${esc(s.name)} · ${s.code}</option>`).join('');
-applyRoute();
+async function syncCatalog(force=false) {
+  const snapshot=await window.RankingSource.load(force);
+  const selected=state.season.id; SEASONS=snapshot.seasons;
+  state.season=SEASONS.find(s=>s.id===selected)||SEASONS[0];
+  $('season').innerHTML=SEASONS.map(s=>`<option value="${s.id}">${esc(s.name)} · ${s.code}</option>`).join('');
+  $('season').value=state.season.id;
+}
+syncCatalog().then(applyRoute).catch(()=>setStatus('Não foi possível carregar o ranking. Clique em Atualizar.',true));
 
 // Public profile overlays never replace the canonical identity used in shared URLs or scores.
 window.addEventListener('player-profiles-changed', () => {

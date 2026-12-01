@@ -13,25 +13,25 @@
   <link rel="preload" as="image" href="op-luffy-inferno-4k.jpg">
   <link rel="stylesheet" href="styles.css?v=20261201-inferno-4k">
   <link rel="stylesheet" href="accounts.css?v=20261201-cartaz-faccoes">
-  <script defer src="ranking-data.js?v=20261201-both-results"></script>
-  <script defer src="career-data.js?v=20261130-eternas"></script>
+  <script defer src="ranking-data.js?v=20261201-eligibility"></script>
+  <script defer src="career-data.js?v=20261201-admin"></script>
   <script defer src="account-config.js?v=20261201-cartaz-faccoes"></script>
   <script defer src="vendor/supabase-2.120.0.js"></script>
   <script defer src="profile-data.js?v=20261201-cartaz-faccoes"></script>
   <script defer src="crew-data.js?v=20261201-bandos"></script>
   <script defer src="crews.js?v=20261201-bandos"></script>
-  <script defer src="accounts.js?v=20261201-bandos"></script>
+  <script defer src="accounts.js?v=20261201-admin-gate"></script>
   <script defer src="poster-export.js?v=20261201-cartaz-logo-alinhada"></script>
-  <script defer src="title-data.js?v=20261201-both-results"></script>
+  <script defer src="title-data.js?v=20261201-admin"></script>
   <script defer src="navigation-data.js?v=20261201-ranking-tab"></script>
-  <script defer src="app.js?v=20261201-ranking-tab"></script>
+  <script defer src="ranking-source.js?v=20261201-official"></script><script defer src="app.js?v=20261201-admin-official"></script>
   <link rel="stylesheet" href="navigation.css?v=20261201-ranking-tab">
-</head>
+<style>[hidden],#admin-link[hidden]{display:none!important}.event-card.ineligible{opacity:.7;border-color:#79623b}.cell.ineligible{color:#d6ad69}</style></head>
 <body class="section-ranking">
   <a class="skip" href="?aba=ranking" data-section="ranking" data-scroll-ranking>Pular para o ranking</a>
   <header class="site-header">
     <a class="brand" href="?aba=ranking" data-section="ranking" aria-label="Kamusari, ranking"><img src="kamusari.png" alt="" width="52" height="52"><span>KAMUSARI<small>ONE PIECE CARD GAME</small></span></a>
-    <nav class="site-tabs" aria-label="Navegação principal"><a href="?aba=ranking" data-section="ranking">Ranking</a><a href="?aba=eternas" data-section="eternas">Recompensas eternas</a><a href="?aba=bandos" data-section="bandos">Bandos</a><a href="?aba=titulos" data-section="titulos" id="titles-nav">Títulos</a><a href="?aba=regras" data-section="regras">Como funciona</a></nav>
+    <nav class="site-tabs" aria-label="Navegação principal"><a href="?aba=ranking" data-section="ranking">Ranking</a><a href="?aba=eternas" data-section="eternas">Recompensas eternas</a><a href="?aba=bandos" data-section="bandos">Bandos</a><a href="?aba=titulos" data-section="titulos" id="titles-nav">Títulos</a><a href="?aba=regras" data-section="regras">Como funciona</a><a id="admin-link" href="admin.html" hidden>Administrador</a></nav>
     <div class="header-actions"><a class="community-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a loja</a><button id="open-account" class="small-button" type="button" hidden>Entrar</button></div>
   </header>
   <aside id="approval-shortcut" class="approval-shortcut wrapper" aria-label="Administração da liga" hidden>
@@ -76,7 +76,7 @@
       <div class="section-heading"><div><p class="eyebrow">NOMES QUE CARREGAM HISTÓRIA</p><h2 id="titles-heading">Os grandes nomes dos mares</h2></div><p class="section-note" id="titles-context">Conquistas da temporada anterior.</p></div>
       <div id="title-holders" class="title-holders"><p class="muted">Carregando títulos…</p></div>
     </section>
-    <section data-page="regras" hidden id="regras" class="wrapper rules-section" aria-labelledby="rules-heading"><div><p class="eyebrow">A GRANDE ERA DOS PIRATAS</p><h2 id="rules-heading">Faça seu nome.<br>Aumente sua recompensa.</h2><p class="rules-intro">Sua aventura é construída nas mesas da Kamusari. Venha jogar e conquistar seu lugar entre as lendas.</p><a class="text-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a Kamusari</a></div><div class="rules-grid"><article><strong>฿ 1 milhão</strong><h3>Por vitória</h3><p>Uma vitória, mais um milhão de berries na sua recompensa. Cada duelo pode escrever um novo capítulo.</p></article><article><strong>+ ฿ 100 mil</strong><h3>Para o campeão</h3><p>Venceu o torneio? Seu cartaz ganha uma recompensa extra pela conquista.</p></article><article><strong>Seu melhor da semana</strong><h3>Quarta e domingo</h3><p>Jogue nos dois dias: o melhor resultado da semana é o que aumenta sua recompensa.</p></article><article><strong>Um cartaz com sua cara</strong><h3>Sua foto, seu apelido</h3><p>Entre com Google e vincule seu perfil para personalizar seu cartaz. O Chopper acompanha quem ainda não escolheu uma foto.</p></article></div></section>
+    <section data-page="regras" hidden id="regras" class="wrapper rules-section" aria-labelledby="rules-heading"><div><p class="eyebrow">A GRANDE ERA DOS PIRATAS</p><h2 id="rules-heading">Faça seu nome.<br>Aumente sua recompensa.</h2><p class="rules-intro">Sua aventura é construída nas mesas da Kamusari. Venha jogar e conquistar seu lugar entre as lendas.</p><a class="text-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a Kamusari</a></div><div class="rules-grid"><article><strong>฿ 1 milhão</strong><h3>Por vitória</h3><p>Nos torneios com pelo menos 7 participantes, cada vitória acrescenta um milhão de berries à sua recompensa.</p></article><article><strong>+ ฿ 100 mil</strong><h3>Para o campeão</h3><p>Venceu o torneio? Seu cartaz ganha uma recompensa extra pela conquista.</p></article><article><strong>Seu melhor da semana</strong><h3>Quarta e domingo</h3><p>Jogue nos dois dias: o melhor resultado da semana aumenta sua recompensa. Se vencer os dois torneios válidos, recebe os dois bônus de campeão.</p></article><article><strong>Um cartaz com sua cara</strong><h3>Sua foto, seu apelido</h3><p>Entre com Google e vincule seu perfil para personalizar seu cartaz. O Chopper acompanha quem ainda não escolheu uma foto.</p></article></div></section>
     <section data-page="regras" hidden class="wrapper home-shortcuts" aria-labelledby="explore-title"><h2 id="explore-title">Conheça cada parte da liga</h2><p>Veja o que você encontra em cada aba do site.</p><div class="home-links"><a href="?aba=ranking" data-section="ranking"><span class="shortcut-label">A disputa da temporada</span><strong>Ranking</strong><span>Acompanhe as recompensas, encontre jogadores e explore cada resultado.</span></a><a href="?aba=eternas" data-section="eternas"><span class="shortcut-label">Uma história sem fim</span><strong>Recompensas eternas</strong><span>Todas as temporadas reunidas na trajetória de cada jogador.</span></a><a href="?aba=bandos" data-section="bandos"><span class="shortcut-label">Juntos, mais longe</span><strong>Bandos</strong><span>Conheça as tripulações e a recompensa somada dos seus integrantes.</span></a><a href="?aba=titulos" data-section="titulos"><span class="shortcut-label">O legado da liga</span><strong>Títulos</strong><span>Reis dos Piratas, Yonkou e Shichibukai de cada temporada.</span></a></div></section>
   </main>
   <footer class="site-footer wrapper"><div class="brand footer-brand"><img src="kamusari.png" alt="" width="36" height="36"><span>KAMUSARI<small>ONDE A SUA HISTÓRIA ACONTECE.</small></span></div><span>Ranking da comunidade · One Piece Card Game</span><a href="https://one-piece.com/character/" target="_blank" rel="noopener">Arte dos personagens · ONE PIECE.com</a><a href="privacidade.html">Privacidade do cadastro</a></footer>

@@ -58,6 +58,8 @@
     window.Crews?.sessionChanged();
   }
   function updateApprovalShortcut() {
+    const adminLink = el('admin-link');
+    if (adminLink) adminLink.hidden = !own?.is_admin || !!accountError;
     approvalShortcut.hidden = !own?.is_admin || !!accountError;
     if (approvalShortcut.hidden) return;
     const count = claimsRows?.filter(r => r.status === 'pending').length;

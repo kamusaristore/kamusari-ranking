@@ -4,16 +4,16 @@ Site estático publicado em https://kamusaristore.github.io/kamusari-ranking/.
 
 ## Dados
 
-`app.js` declara a planilha pública e os IDs das quatro temporadas. A leitura usa exportação CSV para preservar todas as colunas de datas, consultadas a cada minuto enquanto a página está visível. A leitura do ranking não exige API key e não usa dados de demonstração. Em caso de falha, os últimos dados consultados são mantidos com aviso; no primeiro acesso, aparece a opção de tentar novamente.
+Desde 01/12/2026, a fonte dos resultados é o banco da liga. Administradores importam CSVs Bandai e fazem correções em `admin.html`; visitantes consultam uma projeção pública, atualizada a cada minuto. A planilha original está preservada como arquivo da migração. Regras atuais, acesso, implantação e conferência estão em [ADMINISTRACAO.md](ADMINISTRACAO.md).
 
 `ranking-data.js` separa as regras de leitura da interface:
 
-- Recompensa, total oficial e título vêm da planilha; o site não os altera.
+- Recompensa, total oficial e título vêm da projeção do banco, calculada no servidor.
 - Parte inteira de um lançamento = vitórias computadas. Décimos = bônus de campeão.
 - X = descartado; vazio = sem lançamento; zero numérico = resultado registrado.
 - Somente cabeçalhos de datas válidas entram no histórico. A coluna ANULADO é ignorada.
 - O gráfico soma os lançamentos. Se essa soma não corresponder ao total oficial, o perfil informa a diferença.
-- OP15–OP17 preservam os descartes X da origem. Na OP18, o histórico registra ambos os dias, conta o maior número de vitórias de quarta até domingo e soma todos os bônus de campeão, inclusive duas conquistas na mesma semana. O total oficial da planilha continua determinando a recompensa.
+- OP15–OP17 preservam os descartes X da origem. Na OP18, o histórico registra ambos os dias, conta o maior número de vitórias de quarta até domingo e soma todos os bônus de campeão de torneios válidos. Torneios com menos de 7 participantes ficam no histórico sem gerar recompensa.
 
 Perfis podem ser compartilhados com `?temporada=op17&jogador=ARKROS`. São exibidos em um diálogo acessível com fechamento por Escape, filtros por tipo de resultado e histórico agrupado por semana.
 

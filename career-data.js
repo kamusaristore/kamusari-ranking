@@ -11,9 +11,9 @@
     return { key: normalize(known?.name || name), name: known?.name || name };
   }
   function aggregate(seasons) {
-    if (!seasons.length || seasons.some(s => !s.data?.players?.length)) throw new Error('Todas as temporadas precisam estar disponíveis');
+    if (!seasons.length || seasons.some(s => !Array.isArray(s.data?.players))) throw new Error('Todas as temporadas precisam estar disponíveis');
     if (new Set(seasons.map(s => s.id)).size !== seasons.length) throw new Error('Temporada duplicada');
-    const ordered = [...seasons].sort((a, b) => a.data.dates[0].iso.localeCompare(b.data.dates[0].iso));
+    const ordered = [...seasons].sort((a, b) => (a.data.dates[0]?.iso || `${a.year}-01-01`).localeCompare(b.data.dates[0]?.iso || `${b.year}-01-01`) || Number(a.code.slice(2))-Number(b.code.slice(2)));
     const players = new Map();
     for (const season of ordered) {
       const seen = new Set();
