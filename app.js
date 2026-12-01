@@ -13,7 +13,7 @@ const fmt = value => value === null ? '—' : Number(value).toLocaleString('pt-B
 const bounty = value => value === null ? '—' : '฿ ' + Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
 const date = (iso, options = {}) => new Date(iso + 'T12:00:00Z').toLocaleDateString('pt-BR', { timeZone: 'UTC', ...options });
 const shortDate = iso => date(iso, { day: '2-digit', month: '2-digit' });
-const state = { view: 'season', season: SEASONS[0], cache: new Map(), pending: new Map(), player: null, historyFilter: 'all', page: 1 };
+const state = { view: 'season', season: SEASONS[0], cache: new Map(), pending: new Map(), player: null, historyFilter: 'all', page: 1, titlesLoading: true };
 const dialog = $('profile-dialog');
 function titleClass(title) { return /rei dos piratas/i.test(title) ? 'king' : /yonkou/i.test(title) ? 'yonkou' : /shichibukai/i.test(title) ? 'shichi' : ''; }
 function badge(title) { return title ? `<span class="badge ${titleClass(title)}">${esc(title)}</span>` : '<span class="muted">—</span>'; }
@@ -84,30 +84,63 @@ function renderOverview() {
   renderRanking();
   window.Crews?.renderRanking(d.players, isEternal() ? 'Recompensas eternas · todas as temporadas' : `${s.name} · ${s.code}`);
 }
-function previousSeason() { return SEASONS[SEASONS.findIndex(s => s.id === state.season.id) + 1]; }
+function titleSeasons() { return SEASONS.map(s => ({ ...s, data: state.cache.get(s.id)?.data })); }
+function titlePlayerButton(p, season, className = 'title-person') {
+  return `<button type="button" class="${className}" data-title-season="${season.id}" data-title-player="${esc(p.name)}" aria-label="Ver ${esc(displayName(p))} na ${season.code}"><span>${esc(displayName(p))}</span><small>${bounty(p.bounty)}</small></button>`;
+}
 function renderTitles() {
-  if (isEternal() || !data()) return;
-  const previous = previousSeason();
-  const source = previous && state.cache.get(previous.id)?.data;
-  $('titles-context').textContent = previous ? `Títulos e recompensas de ${previous.name} · ${previous.code}.` : 'Não há uma temporada anterior disponível neste histórico.';
-  if (!source) {
-    $('title-holders').innerHTML = `<p class="muted">${!previous ? 'Os títulos anteriores ainda não estão registrados.' : state.pending.has(previous.id) ? 'Consultando as conquistas da temporada anterior…' : 'Não foi possível consultar a temporada anterior. Use Atualizar para tentar novamente.'}</p>`;
+  const previous = TitleData.latestCompleted(titleSeasons());
+  $('titles-context').textContent = previous ? `Títulos e recompensas de ${previous.name} · ${previous.code}. Última temporada encerrada.` : 'Ainda não há uma temporada encerrada neste histórico.';
+  if (!previous?.data) {
+    $('title-holders').innerHTML = `<p class="muted">${state.titlesLoading ? 'Consultando as conquistas da liga…' : 'O histórico de títulos não está disponível. Use Atualizar para tentar novamente.'}</p>`;
     return;
   }
-  const titles = ['Rei dos Piratas', 'Yonkou', 'Shichibukai'];
-  $('title-holders').innerHTML = titles.map(title => {
-    const players = data().players.filter(p => RankingData.normalize(p.title) === RankingData.normalize(title));
-    const legends = { 'Rei dos Piratas': { key: 'roger', image: 'op-roger-restored.png', name: 'Gol D. Roger', subtitle: 'O topo da grande era dos piratas' }, 'Yonkou': { key: 'shanks', image: 'op-shanks-restored.png', name: 'Shanks', subtitle: 'Os imperadores destes mares' }, 'Shichibukai': { key: 'mihawk', image: 'op-mihawk-restored.png', name: 'Dracule Mihawk', subtitle: 'Os grandes corsários da liga' } };
-    const legend = legends[title];
-    return `<article class="title-group ${titleClass(title)}"><div class="legend-art" aria-hidden="true">${portrait(legend, '', true)}</div><div class="legend-heading"><span class="eyebrow">${legend.subtitle}</span><h3>${title}</h3><span class="legend-count">${players.length} ${players.length === 1 ? 'pirata' : 'piratas'}</span></div><div class="title-people">${players.length ? players.map(p => {
-      const prior = source.players.find(old => p.bandaiId && old.bandaiId === p.bandaiId) || source.players.find(old => CareerData.identity(old.name).key === CareerData.identity(p.name).key);
-      return prior ? `<button type="button" class="title-person" data-title-season="${previous.id}" data-title-player="${esc(prior.name)}" aria-label="Ver ${esc(displayName(p))} na ${previous.code}"><span>${esc(displayName(p))}</span><small>${bounty(prior.bounty)}</small></button>` : `<div class="title-person"><span>${esc(displayName(p))}</span><small>Recompensa anterior não disponível</small></div>`;
-    }).join('') : '<p class="muted">O próximo nome pode ser o seu.</p>'}</div></article>`;
+  const legends = { 'Rei dos Piratas': { key: 'roger', image: 'op-roger-restored.png', name: 'Gol D. Roger', subtitle: 'O topo da grande era dos piratas' }, 'Yonkou': { key: 'shanks', image: 'op-shanks-restored.png', name: 'Shanks', subtitle: 'Os imperadores destes mares' }, 'Shichibukai': { key: 'mihawk', image: 'op-mihawk-restored.png', name: 'Dracule Mihawk', subtitle: 'Os grandes corsários da liga' } };
+  $('title-holders').innerHTML = TitleData.TITLES.map(title => {
+    const players = TitleData.holders(previous, title), legend = legends[title];
+    return `<article class="title-group ${titleClass(title)}"><div class="legend-art" aria-hidden="true">${portrait(legend, '', true)}</div><div class="legend-heading"><span class="eyebrow">${legend.subtitle}</span><h3><button class="title-history-trigger" data-title-history="${title}" aria-label="Ver histórico de ${title}">${title}<span>Ver anteriores</span></button></h3><span class="legend-count">${players.length} ${players.length === 1 ? 'jogador' : 'jogadores'}</span></div><div class="title-people">${players.length ? players.map(p => titlePlayerButton(p, previous)).join('') : '<p class="muted">Nenhum título registrado nesta temporada.</p>'}</div></article>`;
   }).join('');
+}
+async function loadTitleSeasons(force = false) {
+  if (state.pending.has('__titles')) return state.pending.get('__titles');
+  state.titlesLoading = true;
+  const request = (async () => {
+    try { return (await Promise.all(TitleData.completed(SEASONS).map(s => loadSeason(s, force)))).every(Boolean); }
+    finally {
+      state.titlesLoading = false; state.pending.delete('__titles');
+      renderTitles(); renderTitleArchive(); renderProfileTitles();
+    }
+  })();
+  state.pending.set('__titles', request);
+  return request;
+}
+function renderTitleArchive() {
+  if (!$('title-history-dialog').open) return;
+  const title = state.titleHistory;
+  $('title-history-name').textContent = title;
+  $('title-history-content').innerHTML = `<p class="title-archive-intro">Quem carregou este título ao longo das temporadas.</p>` + TitleData.completed(titleSeasons()).map(season => {
+    const players = TitleData.holders(season, title);
+    return `<section class="title-archive-season"><h3>${esc(season.code)} · ${esc(season.name)}</h3><div class="title-archive-players">${!season.data ? `<p class="muted">${state.titlesLoading ? 'Carregando temporada…' : 'Temporada indisponível. Tente atualizar.'}</p>` : players.length ? players.map(p => titlePlayerButton(p, season)).join('') : '<p class="muted">Nenhum jogador com este título registrado.</p>'}</div></section>`;
+  }).join('');
+}
+function openTitleArchive(title) {
+  if (!TitleData.TITLES.includes(title)) return;
+  state.titleHistory = title;
+  $('title-history-dialog').showModal(); renderTitleArchive();
+  $('title-history-dialog').scrollTop = 0; $('close-title-history').focus();
+  loadTitleSeasons();
+}
+function renderProfileTitles() {
+  const target = $('profile-titles');
+  if (!target || !state.player) return;
+  const seasons = titleSeasons(), awards = TitleData.forPlayer(state.player, seasons);
+  const incomplete = TitleData.completed(seasons).some(s => !s.data);
+  target.innerHTML = `<h3>Títulos conquistados</h3><p class="profile-awards-intro">Sua história nas temporadas encerradas.</p>${awards.length ? `<div class="profile-awards">${awards.map(({season,player,title}) => `<button class="profile-award ${titleClass(title)}" type="button" data-title-season="${season.id}" data-title-player="${esc(player.name)}" aria-label="Ver ${title} de ${season.code}">${badge(title)}<strong>${esc(season.code)} · ${esc(season.name)}</strong><span>${bounty(player.bounty)}</span></button>`).join('')}</div>` : !incomplete ? '<p class="muted">Ainda sem títulos registrados nas temporadas encerradas.</p>' : ''}${incomplete ? `<p class="muted">${state.titlesLoading ? 'Consultando as demais temporadas…' : 'Parte do histórico está indisponível. Use Atualizar para tentar novamente.'}</p>` : ''}`;
 }
 async function openTitleProfile(seasonId, name) {
   const season = SEASONS.find(s => s.id === seasonId);
   if (!season) return;
+  if ($('title-history-dialog').open) $('title-history-dialog').close();
   closeProfile(false); state.view = 'season'; state.season = season; state.page = 1;
   $('season').value = season.id; $('title-filter').value = ''; $('search').value = '';
   history.pushState({}, '', profileURL(name)); renderMode();
@@ -130,7 +163,7 @@ function renderLoading() {
   $('podium').innerHTML = '';
   $('wanted-stage').innerHTML = '<div class="wanted-placeholder">WANTED<span>Buscando a maior recompensa…</span></div>';
   $('hero-facts').innerHTML = '<span>Carregando a temporada…</span>';
-  $('title-holders').innerHTML = '<p class="muted">Carregando títulos…</p>';
+  renderTitles();
   $('results-count').textContent = 'Carregando jogadores…';
   $('ranking-body').innerHTML = '<tr><td colspan="5" class="empty">Buscando os dados da temporada…</td></tr>';
 }
@@ -167,7 +200,7 @@ async function loadSeason(season, force = false) {
           $('results-count').textContent = 'Dados indisponíveis';
           $('hero-facts').innerHTML = '<span>Aguardando conexão com a liga.</span>';
           $('wanted-stage').innerHTML = '<div class="wanted-placeholder">WANTED<span>O ranking volta assim que os dados carregarem.</span></div>';
-          $('title-holders').innerHTML = '<p class="muted">Os títulos serão exibidos quando os dados estiverem disponíveis.</p>';
+          renderTitles();
         }
       }
       return false;
@@ -188,8 +221,8 @@ function renderMode() {
   document.querySelectorAll('[data-ranking-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.rankingView === state.view)));
   $('season-control').hidden = eternal;
   $('title-filter-control').hidden = eternal;
-  $('titulos').hidden = eternal;
-  $('titles-nav').hidden = eternal;
+  $('titulos').hidden = false;
+  $('titles-nav').hidden = false;
   $('legacy-intro').hidden = !eternal;
   $('legacy-summary').hidden = !eternal;
   $('context-column').textContent = eternal ? 'TEMPORADAS' : 'TÍTULO';
@@ -198,10 +231,7 @@ function renderMode() {
   $('hero-description').innerHTML = eternal ? 'Todas as temporadas. Todas as conquistas.<br>Um cartaz que carrega a sua história inteira.' : 'Cada vitória aumenta sua recompensa.<br>Acompanhe quem está fazendo história nos mares.';
 }
 async function loadCurrent(force = false) {
-  if (isEternal()) return loadCareer(force);
-  const selected = state.season, previous = previousSeason();
-  const results = await Promise.all([loadSeason(selected, force), previous ? loadSeason(previous, force) : true]);
-  if (!isEternal() && state.season.id === selected.id) renderTitles();
+  const results = await Promise.all([isEternal() ? loadCareer(force) : loadSeason(state.season, force), loadTitleSeasons(force)]);
   return results[0];
 }
 async function loadCareer(force = false) {
@@ -246,7 +276,8 @@ function openCareerProfile(p, updateURL = true) {
     const entry = season.player, played = entry.bounty > 0 || entry.stats.recorded > 0;
     return `<article class="career-season"><div class="career-season-code">${esc(season.code)}<small>${season.year}</small></div><div class="career-season-main"><h3>${esc(season.name)}</h3><p>${played ? `#${entry.rank} na temporada · ${entry.stats.wins} vitórias · ${entry.stats.bonuses} conquistas de campeão` : 'Sem participações registradas'}</p>${entry.title ? badge(entry.title) : ''}${entry.name !== p.name ? `<small class="career-alias">Registrado como ${esc(entry.name)}</small>` : ''}</div><div class="career-season-value"><strong>${bounty(entry.bounty)}</strong><button class="small-button" type="button" data-career-season="${season.id}">Ver ${esc(season.code)}</button></div></article>`;
   }).join('');
-  $('profile-content').innerHTML = `<header class="profile-header profile-faction-${faction(p)}"><div class="profile-avatar">${playerPortrait(p)}</div><div class="profile-heading"><p class="profile-season">RECOMPENSAS ETERNAS</p><h2 id="profile-name">${esc(displayName(p))}</h2>${factionBadge(p)}${window.Crews?.badge(p.name)||''}<span class="badge">#${p.rank} no ranking geral</span></div><div class="profile-bounty"><span>SUA RECOMPENSA ETERNA</span><strong>${bounty(p.bounty)}</strong><small>Acumulada em todas as temporadas disponíveis</small></div></header><div class="profile-main">${posterDownloadTools()}<p class="career-intro">Cada temporada escreve um capítulo. Aqui, todas as suas recompensas continuam juntas.</p><div class="profile-stats"><div class="stat"><strong>${p.seasonCount}</strong><span>Temporadas jogadas</span><small>Com participação registrada</small></div><div class="stat"><strong>${p.stats.wins}</strong><span>Vitórias no legado</span><small>Consideradas nas recompensas</small></div><div class="stat"><strong>${p.stats.bonuses}</strong><span>Conquistas de campeão</span><small>Ao longo das temporadas</small></div><div class="stat"><strong>${p.stats.recorded}</strong><span>Participações</span><small>Ao longo da sua jornada</small></div></div><div class="chart-panel"><div class="chart-heading"><h3>Uma recompensa que só cresce</h3><span>Acumulado por temporada</span></div>${chart(p)}<p class="chart-note">Cada capítulo soma sua recompensa ao total da carreira.</p></div><div class="profile-tools"><p>${p.stats.last ? `Última participação em ${date(p.stats.last)}.` : 'Sua primeira aventura ainda está por vir.'}</p><button class="small-button" id="share-profile" type="button">Copiar link do perfil</button></div><h3 class="career-heading">Sua jornada por temporada</h3><div class="career-seasons">${seasonCards}</div></div>`;
+  $('profile-content').innerHTML = `<header class="profile-header profile-faction-${faction(p)}"><div class="profile-avatar">${playerPortrait(p)}</div><div class="profile-heading"><p class="profile-season">RECOMPENSAS ETERNAS</p><h2 id="profile-name">${esc(displayName(p))}</h2>${factionBadge(p)}${window.Crews?.badge(p.name)||''}<span class="badge">#${p.rank} no ranking geral</span></div><div class="profile-bounty"><span>SUA RECOMPENSA ETERNA</span><strong>${bounty(p.bounty)}</strong><small>Acumulada em todas as temporadas disponíveis</small></div></header><div class="profile-main">${posterDownloadTools()}<p class="career-intro">Cada temporada escreve um capítulo. Aqui, todas as suas recompensas continuam juntas.</p><div class="profile-stats"><div class="stat"><strong>${p.seasonCount}</strong><span>Temporadas jogadas</span><small>Com participação registrada</small></div><div class="stat"><strong>${p.stats.wins}</strong><span>Vitórias no legado</span><small>Consideradas nas recompensas</small></div><div class="stat"><strong>${p.stats.bonuses}</strong><span>Conquistas de campeão</span><small>Ao longo das temporadas</small></div><div class="stat"><strong>${p.stats.recorded}</strong><span>Participações</span><small>Ao longo da sua jornada</small></div></div><section id="profile-titles" class="profile-titles" aria-label="Títulos conquistados"></section><div class="chart-panel"><div class="chart-heading"><h3>Uma recompensa que só cresce</h3><span>Acumulado por temporada</span></div>${chart(p)}<p class="chart-note">Cada capítulo soma sua recompensa ao total da carreira.</p></div><div class="profile-tools"><p>${p.stats.last ? `Última participação em ${date(p.stats.last)}.` : 'Sua primeira aventura ainda está por vir.'}</p><button class="small-button" id="share-profile" type="button">Copiar link do perfil</button></div><h3 class="career-heading">Sua jornada por temporada</h3><div class="career-seasons">${seasonCards}</div></div>`;
+  renderProfileTitles();
   if (updateURL) history.pushState({ profile: true }, '', profileURL(p.name));
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -273,8 +304,9 @@ function openProfile(name, updateURL = true) {
   if (isEternal()) { openCareerProfile(p, updateURL); return; }
   state.player = p; state.historyFilter = 'all';
   const s = state.season;
-  $('profile-content').innerHTML = `<header class="profile-header profile-faction-${faction(p)}"><div class="profile-avatar">${playerPortrait(p)}</div><div class="profile-heading"><p class="profile-season">${esc(s.name)} · ${s.code} · ${s.year}</p><h2 id="profile-name">${esc(displayName(p))}</h2>${factionBadge(p)}${window.Crews?.badge(p.name)||''}${badge(p.title)} <span class="badge">#${p.rank} no ranking</span></div><div class="profile-bounty"><span>SUA RECOMPENSA</span><strong>${bounty(p.bounty)}</strong><small>Berries conquistados nesta temporada</small></div></header><div class="profile-main">${posterDownloadTools()}<div class="profile-stats"><div class="stat"><strong>${p.stats.wins}</strong><span>Vitórias na temporada</span><small>Consideradas na recompensa</small></div><div class="stat"><strong>${p.stats.bonuses}</strong><span>Conquistas de campeão</span><small>+ ${bounty(p.stats.bonuses * 100000)}</small></div><div class="stat"><strong>${p.stats.recorded}</strong><span>Participações</span><small>Nesta temporada</small></div><div class="stat"><strong>${p.stats.best === null ? '—' : p.stats.best}</strong><span>Melhor resultado</span><small>Vitórias em um torneio válido</small></div></div><div class="chart-panel"><div class="chart-heading"><h3>Evolução da recompensa</h3><span>Sua jornada em berries</span></div>${chart(p)}<p class="chart-note">As vitórias e conquistas que fizeram sua recompensa crescer.</p></div>${p.mismatch ? '<p class="data-note">O histórico e a recompensa da temporada estão em conferência pela organização.</p>' : ''}<div class="profile-tools"><p>${p.stats.last ? `Última participação em ${date(p.stats.last)}.` : 'Sua jornada nesta temporada está começando.'}</p><button class="small-button" id="share-profile" type="button">Copiar link do perfil</button></div><div class="history-head"><h3>Diário de aventuras</h3><div class="history-filters" aria-label="Filtrar histórico"><button type="button" data-history-filter="all" aria-pressed="true">Todas</button><button type="button" data-history-filter="counted" aria-pressed="false">Com recompensa</button><button type="button" data-history-filter="champion" aria-pressed="false">Conquistas</button></div></div><div id="event-history"></div></div>`;
+  $('profile-content').innerHTML = `<header class="profile-header profile-faction-${faction(p)}"><div class="profile-avatar">${playerPortrait(p)}</div><div class="profile-heading"><p class="profile-season">${esc(s.name)} · ${s.code} · ${s.year}</p><h2 id="profile-name">${esc(displayName(p))}</h2>${factionBadge(p)}${window.Crews?.badge(p.name)||''}${badge(p.title)} <span class="badge">#${p.rank} no ranking</span></div><div class="profile-bounty"><span>SUA RECOMPENSA</span><strong>${bounty(p.bounty)}</strong><small>Berries conquistados nesta temporada</small></div></header><div class="profile-main">${posterDownloadTools()}<div class="profile-stats season-stats"><div class="stat"><strong>${p.stats.wins}</strong><span>Vitórias na temporada</span><small>Consideradas na recompensa</small></div><div class="stat"><strong>${p.stats.bonuses}</strong><span>Conquistas de campeão</span><small>+ ${bounty(p.stats.bonuses * 100000)}</small></div><div class="stat"><strong>${p.stats.recorded}</strong><span>Participações</span><small>Nesta temporada</small></div></div><section id="profile-titles" class="profile-titles" aria-label="Títulos conquistados"></section><div class="chart-panel"><div class="chart-heading"><h3>Evolução da recompensa</h3><span>Sua jornada em berries</span></div>${chart(p)}<p class="chart-note">As vitórias e conquistas que fizeram sua recompensa crescer.</p></div>${p.mismatch ? '<p class="data-note">O histórico e a recompensa da temporada estão em conferência pela organização.</p>' : ''}<div class="profile-tools"><p>${p.stats.last ? `Última participação em ${date(p.stats.last)}.` : 'Sua jornada nesta temporada está começando.'}</p><button class="small-button" id="share-profile" type="button">Copiar link do perfil</button></div><div class="history-head"><h3>Diário de aventuras</h3><div class="history-filters" aria-label="Filtrar histórico"><button type="button" data-history-filter="all" aria-pressed="true">Todas</button><button type="button" data-history-filter="counted" aria-pressed="false">Com recompensa</button><button type="button" data-history-filter="champion" aria-pressed="false">Conquistas</button></div></div><div id="event-history"></div></div>`;
   renderHistory();
+  renderProfileTitles();
   if (updateURL) history.pushState({ profile: true }, '', profileURL(p.name));
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -343,6 +375,8 @@ document.addEventListener('click', event => {
     document.querySelector('.ranking-panel').scrollIntoView({ block: 'start', behavior: 'smooth' });
     return;
   }
+  const titleHistory = event.target.closest('[data-title-history]');
+  if (titleHistory) { openTitleArchive(titleHistory.dataset.titleHistory); return; }
   const titlePlayer = event.target.closest('[data-title-season]');
   if (titlePlayer) { openTitleProfile(titlePlayer.dataset.titleSeason, titlePlayer.dataset.titlePlayer); return; }
   const view = event.target.closest('[data-ranking-view]'); if (view) changeView(view.dataset.rankingView);
@@ -357,6 +391,12 @@ async function copyProfileLink() {
   try { await navigator.clipboard.writeText(profileURL(state.player.name).href); button.textContent = 'Link copiado!'; }
   catch { button.textContent = 'Copie o endereço do navegador'; }
 }
+$('close-title-history').addEventListener('click', () => $('title-history-dialog').close());
+$('title-history-dialog').addEventListener('click', event => {
+  if (event.target !== $('title-history-dialog')) return;
+  const rect = event.target.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close();
+});
 $('close-profile').addEventListener('click', () => closeProfile());
 dialog.addEventListener('cancel', event => { event.preventDefault(); closeProfile(); });
 dialog.addEventListener('click', event => {

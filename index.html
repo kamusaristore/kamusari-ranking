@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="op-wano-hero.png">
-  <link rel="stylesheet" href="styles.css?v=20261201-op18-pages">
+  <link rel="stylesheet" href="styles.css?v=20261201-title-history">
   <link rel="stylesheet" href="accounts.css?v=20261201-cartaz-faccoes">
-  <script defer src="ranking-data.js?v=20261201-op18-pages"></script>
+  <script defer src="ranking-data.js?v=20261201-title-history"></script>
   <script defer src="career-data.js?v=20261130-eternas"></script>
   <script defer src="account-config.js?v=20261201-cartaz-faccoes"></script>
   <script defer src="vendor/supabase-2.120.0.js"></script>
@@ -22,7 +22,8 @@
   <script defer src="crews.js?v=20261201-bandos"></script>
   <script defer src="accounts.js?v=20261201-bandos"></script>
   <script defer src="poster-export.js?v=20261201-cartaz-jpeg"></script>
-  <script defer src="app.js?v=20261201-op18-pages"></script>
+  <script defer src="title-data.js?v=20261201-title-history"></script>
+  <script defer src="app.js?v=20261201-title-history"></script>
 </head>
 <body>
   <a class="skip" href="#ranking">Pular para o ranking</a>
@@ -75,6 +76,7 @@
     <section id="regras" class="wrapper rules-section" aria-labelledby="rules-heading"><div><p class="eyebrow">A GRANDE ERA DOS PIRATAS</p><h2 id="rules-heading">Faça seu nome.<br>Aumente sua recompensa.</h2><p class="rules-intro">Sua aventura é construída nas mesas da Kamusari. Venha jogar e conquistar seu lugar entre as lendas.</p><a class="text-link" href="https://www.kamusari.com.br/" target="_blank" rel="noopener">Conheça a Kamusari</a></div><div class="rules-grid"><article><strong>฿ 1 milhão</strong><h3>Por vitória</h3><p>Uma vitória, mais um milhão de berries na sua recompensa. Cada duelo pode escrever um novo capítulo.</p></article><article><strong>+ ฿ 100 mil</strong><h3>Para o campeão</h3><p>Venceu o torneio? Seu cartaz ganha uma recompensa extra pela conquista.</p></article><article><strong>Seu melhor da semana</strong><h3>Quarta e domingo</h3><p>Jogue nos dois dias: o melhor resultado da semana é o que aumenta sua recompensa.</p></article><article><strong>Um cartaz com sua cara</strong><h3>Sua foto, seu apelido</h3><p>Entre com Google e vincule seu perfil para personalizar seu cartaz. O Chopper acompanha quem ainda não escolheu uma foto.</p></article></div></section>
   </main>
   <footer class="site-footer wrapper"><div class="brand footer-brand"><img src="kamusari.png" alt="" width="36" height="36"><span>KAMUSARI<small>ONDE A SUA HISTÓRIA ACONTECE.</small></span></div><span>Ranking da comunidade · One Piece Card Game</span><a href="https://one-piece.com/character/" target="_blank" rel="noopener">Arte dos personagens · ONE PIECE.com</a><a href="privacidade.html">Privacidade do cadastro</a></footer>
+  <dialog id="title-history-dialog" aria-labelledby="title-history-name"><div class="dialog-top"><h2 id="title-history-name">Histórico de títulos</h2><button id="close-title-history" class="close-button" aria-label="Fechar histórico de títulos" type="button">✕</button></div><div id="title-history-content"></div></dialog>
   <dialog id="profile-dialog" aria-labelledby="profile-name"><div class="dialog-top"><span class="eyebrow">DIÁRIO DE BORDO</span><button id="close-profile" class="close-button" aria-label="Fechar perfil" type="button">✕</button></div><div id="profile-content"></div></dialog>
   <dialog id="crew-dialog" aria-labelledby="crew-dialog-title"><div class="dialog-top"><h2 id="crew-dialog-title">Meu bando e convites</h2><button id="close-crew" class="close-button" aria-label="Fechar bando" type="button">✕</button></div><div id="crew-content"></div><p id="crew-status" role="status" aria-live="polite"></p></dialog>
   <dialog id="account-dialog" aria-labelledby="account-title"><div class="dialog-top"><h2 id="account-title">Minha conta</h2><button id="close-account" class="close-button" aria-label="Fechar minha conta" type="button">✕</button></div><div id="account-content"></div><p id="account-status" role="status" aria-live="polite"></p></dialog>

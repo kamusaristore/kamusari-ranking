@@ -90,4 +90,8 @@ As quatro temporadas usam os nomes e gids das abas atuais, com OP18 como padrão
 
 As tabelas de temporada e recompensas eternas exibem até 20 jogadores por página, preservam a posição absoluta e retornam à primeira página ao buscar, filtrar ou trocar de temporada.
 
-Os títulos permanecem os registrados na temporada selecionada. A seção de homenagens consulta a recompensa na temporada imediatamente anterior e abre esse histórico ao clicar. O vínculo usa Bandai quando disponível ou a identidade canônica já confirmada. Sem correspondência anterior, informa a indisponibilidade, sem usar uma recompensa atual ou acumulada no lugar.
+A seção de homenagens é fixa na última temporada encerrada (segunda entrada de `SEASONS`, cujo registro fica em ordem da mais nova para a mais antiga). Jogadores, títulos e recompensas são lidos da mesma temporada encerrada, independentemente do filtro do ranking ou da aba de recompensas eternas. Ao adicionar OP19 no início do registro, o quadro passa a mostrar OP18.
+
+Os nomes dos três títulos abrem um diálogo com seus detentores por temporada encerrada. Cada nome abre o perfil daquela temporada. Perfis de temporada e de carreira exibem os títulos anteriores do jogador, usando Bandai ou aliases confirmados para a correspondência; a temporada em andamento não gera uma conquista passada. O quadro Melhor resultado foi retirado. `title-data.js` concentra essas regras, testadas em `title-data.test.cjs`.
+
+O carregamento do arquivo histórico compartilha as consultas em andamento e o cache das temporadas. Falhas parciais são indicadas na seção afetada, sem apresentar um histórico incompleto como definitivo. A planilha continua somente sendo consultada.

@@ -81,3 +81,29 @@ main{position:relative;isolation:isolate}.anime-backdrop{position:absolute;inset
 .hero-facts>span{min-width:0}.hero-facts strong{overflow-wrap:break-word}
 #titles-context{max-width:380px;line-height:1.6}
 @media(max-width:700px){.ranking-pagination{gap:10px;padding:16px 12px}.ranking-pagination .small-button{min-width:80px;padding-inline:12px}.page-status{font-size:.8rem}.hero-facts>span:first-child{max-width:46%}}
+
+/* Honors belong to completed seasons, independently of the ranking filter. */
+.title-history-trigger{display:block;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.title-history-trigger>span{display:block;font:500 .875rem var(--font);color:var(--gold);margin-top:8px;letter-spacing:0}
+.title-history-trigger:hover,.title-history-trigger:focus-visible{color:var(--gold)}
+.title-history-trigger:focus-visible{outline:2px solid var(--gold);outline-offset:6px;border-radius:2px}
+#title-history-dialog{width:840px}
+#title-history-dialog .dialog-top h2{font:600 1.7rem var(--display)}
+#title-history-content{padding:24px}
+.title-archive-intro,.profile-awards-intro{color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:18px}
+.title-archive-season{border-top:1px solid var(--line);padding-top:22px;margin-top:24px}
+.title-archive-season h3{font:600 1.6rem var(--display);margin-bottom:14px}
+.title-archive-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.title-archive-players .title-person{min-width:0;border:1px solid var(--line);border-radius:6px;font-size:1rem;padding:16px}
+.title-archive-players small{font-size:.875rem}
+.profile-titles{margin:26px 0}
+.profile-titles h3{font:600 1.75rem var(--display);margin-bottom:8px}
+.profile-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profile-award{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:18px;border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:6px;background:var(--panel);color:var(--text);min-width:0}
+.profile-award.yonkou{border-top-color:#d66464}.profile-award.shichi{border-top-color:#7892b0}
+.profile-award strong{font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+.profile-award>span:last-child{font-size:.875rem;color:var(--gold)}
+.profile-award:hover{background:var(--panel2);border-color:var(--gold)}
+.profile-award:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.season-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){#title-history-dialog{width:100%}#title-history-content{padding:20px 16px}.title-archive-players,.profile-awards{grid-template-columns:1fr}.season-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.season-stats .stat:last-child{grid-column:1/-1}.title-archive-season h3{font-size:1.4rem}}
