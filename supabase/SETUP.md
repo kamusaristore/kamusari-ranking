@@ -68,3 +68,14 @@ As verificações SQL completas passaram novamente após mover implementações 
 
 A migração `player_factions` adiciona `pirate`/`marine` ao perfil privado. `ranking_save_profile_details` salva a escolha com apelido e foto na mesma transação, usando as verificações de vínculo e propriedade já existentes. `ranking_public_profiles_v2` publica somente perfis vinculados; a API anterior continua disponível para páginas em cache. A facção é visual e não concede permissões nem altera resultados. Os testes transacionais incluem seleção válida, valor inválido/nulo, bloqueio de visitantes e contas pendentes, preservação por clientes antigos e retirada do perfil público ao revogar o vínculo.
 
+
+
+## Bandos · 01/12/2026
+
+`ranking_private.crews` e `crew_slots` têm RLS sem acesso direto. RPCs públicas SECURITY INVOKER chamam implementações privadas com search_path vazio. `ranking_public_crews` expõe apenas nome, imagem, criador e integrantes aceitos. `ranking_my_crew` exige Google verificado e retorna somente o bando e convites da identidade vinculada. `ranking_crew_action` verifica o autor em cada operação, sem confiar em IDs de usuário enviados pelo cliente.
+
+As três vagas numeradas e únicas incluem convites; índice parcial impede duas participações aceitas para a mesma identidade. Alterações de bando usam uma trava transacional curta, além das constraints, para serializar aceites, criações e cancelamentos. Aceitar ou criar elimina os outros convites da pessoa. Revogar o vínculo remove sua participação; revogar o criador encerra o bando e os convites, por chaves estrangeiras, sem alterar recompensas.
+
+O bucket público `ranking-crews` aceita JPEG/PNG/WebP até 2 MiB. Uploads exigem vínculo aprovado e pasta do auth.uid(); salvamento exige arquivo existente e pertencente ao criador. Não é permitido sobrescrever. Imagens são públicas e o aviso aparece antes do upload. Novas imagens usam UUID; arquivos antigos não são removidos automaticamente para não arriscar apagar uma imagem após resposta de rede ambígua.
+
+Testes SQL usam dados sintéticos em transação revertida, cobrindo visitantes/pendentes, propriedade da imagem, capacidade, consentimento, convites de terceiros, múltiplos bandos, alteração por não criador, saída, encerramento e revogação. A auditoria mantém apenas os avisos prévios: RLS sem políticas no schema privado é intencional; proteção de senhas não se aplica ao login apenas Google.
