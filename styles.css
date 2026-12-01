@@ -54,3 +54,11 @@ main{position:relative;isolation:isolate}.anime-backdrop{position:absolute;inset
 .profile-faction-pirate{border-top:2px solid #b96a55}
 .profile-heading>.faction-badge{margin-right:8px}
 @media(max-width:700px){.wanted-poster.wanted-classic{width:300px}.wanted-stage{padding-top:10px;padding-bottom:12px}.pirate-identity{gap:10px}.faction-badge{font-size:.62rem}.wanted-caption{font-size:.68rem}}
+
+/* Download the selected player's current poster without changing their profile. */
+.poster-download{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:18px;margin:0 0 24px;border:1px solid #b89a6055;border-radius:8px;background:#b89a600b}
+.poster-download strong{font-size:1rem}.poster-download p{font-size:.875rem;color:var(--muted);margin-top:6px;line-height:1.5}
+.poster-download .button{font-size:.875rem;min-height:44px;white-space:nowrap}.poster-download .button:disabled{cursor:wait;opacity:.65}
+.poster-download .poster-download-status{flex-basis:100%;margin:0;overflow-wrap:anywhere}.poster-download-status:empty{display:none}
+.poster-download-status a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.poster-download{padding:16px;align-items:stretch}.poster-download .button{width:100%}}

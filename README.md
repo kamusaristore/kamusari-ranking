@@ -64,3 +64,10 @@ O cartaz do topo usa o modelo de impressão aprovado, preenchido com foto, apeli
 
 BRVT MESSI foi unificado com VT na planilha: 16/09 recebeu 2 vitórias; 20/09 passou a X por ser o menor resultado da semana. O vínculo existente de VT foi preservado e os dois apelidos foram adicionados ao catálogo de cadastro.
 
+
+
+## Cartazes para impressão
+
+Ao abrir qualquer jogador, **Baixar cartaz (JPEG)** gera o modelo WANTED com a foto pública, o apelido personalizado e a recompensa da temporada selecionada ou das recompensas eternas. Sem foto cadastrada, usa Chopper. Não altera o cadastro nem requer login.
+
+`poster-export.js` compõe a imagem localmente no navegador, em 2480 × 3648 pixels, JPEG com qualidade 97% e densidade de impressão de 300 dpi (cerca de 21 × 30,9 cm; ajustar à página para A4). Texto é renderizado na resolução de saída; a nitidez da foto e da arte depende dos arquivos de origem. Usa CORS anônimo para fotos públicas; se a foto cadastrada falhar, informa o erro em vez de exportar silenciosamente outra imagem. O arquivo inclui o nome e a edição, para distinguir temporada e legado. Publicar o novo script junto do HTML.
