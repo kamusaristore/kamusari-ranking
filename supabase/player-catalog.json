@@ -24,7 +24,9 @@
     "player_key": "vt",
     "canonical_name": "VT",
     "aliases": [
-      "VT"
+      "VT",
+      "BRVT MESSI",
+      "BRVTMESSI"
     ]
   },
   {
@@ -390,13 +392,6 @@
     "canonical_name": "ARANHA",
     "aliases": [
       "ARANHA"
-    ]
-  },
-  {
-    "player_key": "brvt messi",
-    "canonical_name": "BRVT MESSI",
-    "aliases": [
-      "BRVT MESSI"
     ]
   },
   {

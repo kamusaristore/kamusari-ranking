@@ -64,3 +64,7 @@ Os perfis não devem ser substituídos por dados locais ou simulados quando a AP
 15 testes Node aprovados (ranking, carreira e isolamento da projeção pública de perfis).
 Cliente Supabase vendorizado na versão 2.120.0 com integridade npm registrada em vendor/manifest.json.
 As verificações SQL completas passaram novamente após mover implementações privilegiadas para o schema privado.
+# Facções · 01/12/2026
+
+A migração `player_factions` adiciona `pirate`/`marine` ao perfil privado. `ranking_save_profile_details` salva a escolha com apelido e foto na mesma transação, usando as verificações de vínculo e propriedade já existentes. `ranking_public_profiles_v2` publica somente perfis vinculados; a API anterior continua disponível para páginas em cache. A facção é visual e não concede permissões nem altera resultados. Os testes transacionais incluem seleção válida, valor inválido/nulo, bloqueio de visitantes e contas pendentes, preservação por clientes antigos e retirada do perfil público ao revogar o vínculo.
+
