@@ -17,6 +17,7 @@ do $$ begin
   if exists(select 1 from public.ranking_public_profiles() where player_key like '__account_test_%') then raise exception 'Unclaimed profile exposed'; end if;
   begin perform public.ranking_my_account(); raise exception 'Anonymous account access allowed'; exception when insufficient_privilege then null; end;
   begin perform public.ranking_request_claim('__account_test_a'); raise exception 'Anonymous claim allowed'; exception when insufficient_privilege then null; end;
+  begin perform public.ranking_save_profile_details('Fake',null,'marine'); raise exception 'Anonymous faction edit allowed'; exception when insufficient_privilege then null; end;
 end; $$;
 
 reset role;
@@ -34,6 +35,7 @@ do $$ begin
   if public.ranking_my_account()->'claim'->>'status'<>'pending' then raise exception 'Missing pending claim'; end if;
   if exists(select 1 from public.ranking_public_profiles() where player_key='__account_test_a') then raise exception 'Pending profile exposed'; end if;
   begin perform public.ranking_save_profile('Fake',null); raise exception 'Pending account edited public profile'; exception when insufficient_privilege then null; end;
+  begin perform public.ranking_save_profile_details('Fake',null,'marine'); raise exception 'Pending account edited faction'; exception when insufficient_privilege then null; end;
 end; $$;
 
 reset role;
@@ -52,7 +54,15 @@ reset role;
 select set_config('request.jwt.claim.sub',current_setting('ranking.test.a'),true);
 set local role authenticated;
 select public.ranking_save_profile('Meu apelido',null);
+select public.ranking_save_profile_details('Meu apelido',null,'marine');
+-- Old clients must preserve a faction selected by a newer client.
+select public.ranking_save_profile('Meu apelido',null);
 do $$ begin
+  if public.ranking_my_account()->'profile'->>'faction'<>'marine' then raise exception 'Faction not persisted'; end if;
+  if not exists(select 1 from public.ranking_public_profiles_v2() where player_key='__account_test_a' and faction='marine') then raise exception 'Faction not public'; end if;
+  begin perform public.ranking_save_profile_details('Must not save',null,'admin'); raise exception 'Invalid faction accepted'; exception when invalid_parameter_value then null; end;
+  begin perform public.ranking_save_profile_details('Must not save',null,null); raise exception 'Null faction accepted'; exception when invalid_parameter_value then null; end;
+  if public.ranking_my_account()->'profile'->>'display_name'<>'Meu apelido' then raise exception 'Invalid faction partially saved'; end if;
   if not exists(select 1 from public.ranking_public_profiles() where player_key='__account_test_a' and display_name='Meu apelido') then raise exception 'Approved profile not published'; end if;
   if public.ranking_my_account()->>'player_key'<>'__account_test_a' then raise exception 'Nickname changed identity'; end if;
   begin
@@ -79,6 +89,7 @@ select public.ranking_review_claim(current_setting('ranking.test.b')::uuid,'__ac
 select public.ranking_revoke_link('__account_test_a');
 do $$ begin
   if exists(select 1 from public.ranking_public_profiles() where player_key like '__account_test_%') then raise exception 'Rejected/revoked profile exposed'; end if;
+  if exists(select 1 from public.ranking_public_profiles_v2() where player_key like '__account_test_%') then raise exception 'Rejected/revoked faction exposed'; end if;
 end; $$;
 reset role;
 select 'PASS: anonymous access, private data, self approval, metadata escalation, catalog protection, pending/approved/rejected/revoked claims, stale approval, unique ownership, immutable identity, foreign avatar' as result;
