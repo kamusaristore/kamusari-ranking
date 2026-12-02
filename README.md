@@ -107,3 +107,7 @@ A navegação aprovada em 01/12/2026 está organizada em Ranking (página inicia
 `navigation-data.js` mantém links antigos de jogadores, temporadas, recompensas eternas e âncoras. `navigation.css` adapta as abas para computador e celular. Publicar esses arquivos junto com `app.js` e `index.html`. Login, aprovação de vínculo, edição de perfis e bandos continuam usando a integração existente.
 
 Novas experiências devem ser aplicadas primeiro na cópia de testes `../kamusari-ranking-testes` (https://kamusari-ranking-testes.arkros.chatgpt.site/). A publicação no GitHub Pages requer revisão e pedido explícito de Gustavo. Nunca copiar a configuração que desativa contas, o adaptador somente de leitura ou os avisos de teste para produção.
+
+## Apresentação na TV
+
+O modo TV aprovado em 02/12/2026 fica em `tv.html`, com entrada pela administração. Alterna os maiores valores da temporada, recompensas eternas, bandos e homenagens da última temporada encerrada. Usa os dados oficiais de `RankingSource`, as fotos públicas e o login Google existente. A configuração permite escolher os conteúdos e o tempo de cada tela. Consulte `ADMINISTRACAO.md` para controles e verificação de acesso. A prévia permanece independente; nenhuma API ou base de testes é utilizada em produção.

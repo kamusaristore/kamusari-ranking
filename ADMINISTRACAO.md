@@ -34,3 +34,13 @@ Na migração foram conferidos 57 torneios e 84 identidades em quatro temporadas
 Validação: `node --test *.test.cjs admin-rules.test.mjs`. Consultas transacionais verificaram acesso do administrador, bloqueio de jogador comum, bloqueio de escrita com revisão antiga e rollback dos testes. API pública foi testada com visitantes; APIs privadas retornam 401 sem sessão. A prévia visual conferiu o histórico inelegível, a grade administrativa e o bloqueio por URL direta.
 
 Não publicar `output/`, fixtures, backups, CSVs originais ou dados de sessão. Futuras mudanças continuam sendo testadas separadamente antes de promoção autorizada.
+
+## Modo TV
+
+A apresentação aprovada na cópia de testes foi promovida em 02/12/2026. Acesse **Administração → Modo TV** ou `tv.html`. Usa a conta Google existente; `tv-access.mjs` confirma o usuário no Auth e o cargo com `ranking_is_admin` antes de carregar e a cada atualização. Jogadores comuns não podem iniciar a apresentação. Encerrar a sessão interrompe a apresentação e invalida respostas pendentes. Os resultados exibidos continuam sendo dados públicos; nenhum histórico administrativo ou credencial é incluído nos slides.
+
+É possível selecionar recompensas da temporada, recompensas eternas, bandos e títulos da última temporada encerrada, com intervalo de 10 a 60 segundos. A publicação oficial é consultada a cada minuto, preservando as regras de elegibilidade e o cálculo de cada temporada. Fotos, apelidos e emblemas vêm das projeções públicas já utilizadas no ranking. Falhas ao consultar resultados mantêm a última atualização completa identificada na tela. Alterações no banco e na planilha não são realizadas pelo modo TV.
+
+Iniciar apresentação solicita tela cheia. Se o navegador impedir, use F11. Espaço pausa, as setas mudam a tela e Esc sai da apresentação. A prevenção de suspensão da tela depende do suporte do navegador; mantenha a TV e o computador ligados.
+
+Validação: `node --test *.test.cjs admin-rules.test.mjs tv-access.test.mjs` (44 testes). A suíte cobre o bloqueio sem login, jogador sem cargo administrativo, revogação do cargo, logout com resposta pendente, separação entre recompensas atuais/eternas e títulos passados, além das regras existentes de mínimo de sete jogadores.
